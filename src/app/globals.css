@@ -53,3 +53,10 @@ body {
   .ember, .patch-breathe, .patch-burn, .screen-enter, .pop-in { animation: none; }
   .bar-fill { transition: none; }
 }
+
+/* Welcome splash: fades out as the patch burns */
+.splash-exit { animation: splash-exit 1.5s ease-in forwards; }
+@keyframes splash-exit { 70% { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .splash-exit { animation: none; opacity: 0; }
+}
