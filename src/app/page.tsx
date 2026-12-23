@@ -10,6 +10,7 @@ import { PROGRAM_START_DATE } from "@/lib/programWeek";
 import { useCountUp } from "@/lib/useCountUp";
 import { useCurrentWeek } from "@/lib/useCurrentWeek";
 import { useStoredString } from "@/lib/useStoredString";
+import { useToday } from "@/lib/useToday";
 import { HISTORY_KEY, parseHistory } from "@/lib/workoutHistory";
 
 const workoutOrder: Record<string, number> = {
@@ -55,8 +56,9 @@ export default function HomePage() {
   const doneCount = thisWeek.filter((workout) => completed.has(workout.id)).length;
   const next = thisWeek.find((workout) => !completed.has(workout.id));
 
-  const [y, m, d] = PROGRAM_START_DATE.split("-").map(Number);
-  const preview = ready && new Date() < new Date(y, m - 1, d);
+  // Before Week 1 starts, Home shows Week 1 as a preview.
+  const today = useToday();
+  const preview = today !== null && today < PROGRAM_START_DATE;
 
   return (
     <main className="min-h-screen bg-[var(--brand-canvas)] pb-28 text-[var(--brand-ink)] md:pb-10">

@@ -4,6 +4,7 @@ import { workoutLibrary } from "@/data/workouts";
 import { useStoredString } from "@/lib/useStoredString";
 import { HISTORY_KEY, parseHistory, type WorkoutSession } from "@/lib/workoutHistory";
 import { SET_LOG_KEY, localDay, parseSetLogs, type SetLog } from "@/lib/setLog";
+import { useToday } from "@/lib/useToday";
 import {
   MAX_REPS,
   ONE_REP_MAX_KEY,
@@ -101,14 +102,14 @@ export function programNumbers(
   sessions: WorkoutSession[],
   logs: SetLog[],
   entries: MaxEntry[],
-  now: Date = new Date()
+  today: string // YYYY-MM-DD on this phone; "" while the page loads
 ) {
   const known = new Set(workoutLibrary.map((workout) => workout.id));
   const done = new Set(
     sessions.map((session) => session.workoutId).filter((id) => known.has(id))
   ).size;
 
-  const month = localDay(now).slice(0, 7);
+  const month = today.slice(0, 7);
   const monthCount = sessions.filter(
     (session) =>
       known.has(session.workoutId) &&
@@ -116,7 +117,6 @@ export function programNumbers(
   ).length;
 
   const records = findRecords(logs, entries);
-  const today = localDay(now);
 
   return {
     done,
@@ -134,7 +134,10 @@ export function useProgramStats() {
   const sets = useStoredString(SET_LOG_KEY);
   const maxes = useStoredString(ONE_REP_MAX_KEY);
 
+  const today = useToday();
+
   const loaded =
+    today !== null &&
     history.status !== "loading" &&
     sets.status !== "loading" &&
     maxes.status !== "loading";
@@ -143,5 +146,5 @@ export function useProgramStats() {
   const logs = (sets.status === "ready" && parseSetLogs(sets.value)) || [];
   const entries = (maxes.status === "ready" && parseMaxEntries(maxes.value)) || [];
 
-  return { loaded, ...programNumbers(sessions, logs, entries) };
+  return { loaded, ...programNumbers(sessions, logs, entries, today ?? "") };
 }

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { saveLevel, type Level } from "@/lib/level";
 import { STATIONS, saveProfile, useProfile, type Crew } from "@/lib/profile";
-import { PROGRAM_START_DATE, getCurrentWeek } from "@/lib/programWeek";
+import { PROGRAM_START_DATE } from "@/lib/programWeek";
+import { useCurrentWeek } from "@/lib/useCurrentWeek";
+import { useToday } from "@/lib/useToday";
 import { workoutLibrary } from "@/data/workouts";
 
 /*
@@ -86,10 +88,11 @@ export default function SetupPage() {
     setStep("ready");
   }
 
-  const week = getCurrentWeek();
+  const week = useCurrentWeek() ?? 1;
+  const today = useToday();
   const [y, m, d] = PROGRAM_START_DATE.split("-").map(Number);
   const startDate = new Date(y, m - 1, d);
-  const started = new Date() >= startDate;
+  const started = today !== null && today >= PROGRAM_START_DATE;
   const firstWorkout =
     workoutLibrary.find((workout) => workout.week === (started ? week : 1)) ??
     workoutLibrary[0];
