@@ -18,13 +18,56 @@ import {
   for now, like the rest of the app.
 */
 
-export type Lift = "back-squat" | "deadlift" | "bench-press";
+export type Lift =
+  | "back-squat"
+  | "front-squat"
+  | "deadlift"
+  | "bench-press"
+  | "romanian-deadlift"
+  | "db-bench-press"
+  | "db-romanian-deadlift"
+  | "db-row";
 
-export const LIFTS: { id: Lift; label: string }[] = [
+// perDumbbell: the weight people enter is one dumbbell's weight.
+export const LIFTS: { id: Lift; label: string; perDumbbell?: boolean }[] = [
   { id: "back-squat", label: "Back squat" },
+  { id: "front-squat", label: "Front squat" },
   { id: "deadlift", label: "Deadlift" },
   { id: "bench-press", label: "Bench press" },
+  { id: "romanian-deadlift", label: "Romanian deadlift" },
+  { id: "db-bench-press", label: "DB bench press", perDumbbell: true },
+  { id: "db-romanian-deadlift", label: "DB Romanian deadlift", perDumbbell: true },
+  { id: "db-row", label: "DB row", perDumbbell: true },
 ];
+
+/*
+  Matches a move's name in a workout ("Barbell back squat",
+  "Heavy single-arm DB row") to a tracked lift. Moves that aren't
+  tracked (push-ups, carries, kettlebell deadlifts...) return null.
+*/
+const LIFT_NAMES: { lift: Lift; test: RegExp }[] = [
+  { lift: "back-squat", test: /^(barbell (back )?squat|back squat)\b/ },
+  { lift: "front-squat", test: /^front squat\b/ },
+  { lift: "deadlift", test: /^(barbell )?deadlifts?\b/ },
+  { lift: "bench-press", test: /^barbell bench press\b/ },
+  { lift: "romanian-deadlift", test: /^romanian deadlift\b/ },
+  { lift: "db-bench-press", test: /^db bench press\b/ },
+  { lift: "db-romanian-deadlift", test: /^db romanian deadlift\b/ },
+  { lift: "db-row", test: /^(single-arm db row|db row)\b/ },
+];
+
+export function liftForMove(moveName: string): Lift | null {
+  const name = moveName
+    .toLowerCase()
+    .trim()
+    .replace(/^(very heavy|heavy|loaded)\s+/, "");
+
+  return LIFT_NAMES.find((item) => item.test.test(name))?.lift ?? null;
+}
+
+export function isPerDumbbell(lift: Lift) {
+  return LIFTS.find((item) => item.id === lift)?.perDumbbell === true;
+}
 
 export type MaxEntry = {
   id: string;
@@ -58,7 +101,7 @@ export function liftLabel(lift: Lift) {
   return LIFTS.find((item) => item.id === lift)?.label ?? lift;
 }
 
-function isLift(value: unknown): value is Lift {
+export function isLift(value: unknown): value is Lift {
   return LIFTS.some((item) => item.id === value);
 }
 
@@ -91,7 +134,7 @@ export function parseMaxEntries(saved: string | null): MaxEntry[] | null {
   }
 }
 
-function newId() {
+export function newId() {
   // randomUUID only exists on secure (https) pages, so fall back
   // when testing on a phone over the local network.
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {

@@ -9,10 +9,12 @@ import {
   MIN_REPS,
   entryMax,
   estimateOneRepMax,
+  isPerDumbbell,
   liftLabel,
   useOneRepMaxes,
   type Lift,
 } from "@/lib/oneRepMax";
+import { useSetLog } from "@/lib/setLog";
 
 function formatDate(dateString: string) {
   const date = new Date(dateString);
@@ -34,6 +36,7 @@ const labelClass =
 export default function OneRepMaxTracker() {
   const { loaded, entries, error, canWrite, add, remove } =
     useOneRepMaxes();
+  const { logs: setLogs } = useSetLog();
   const savedLevel = useSavedLevel();
   const isAdvanced =
     savedLevel.status === "ready" && savedLevel.level === "advanced";
@@ -113,14 +116,24 @@ export default function OneRepMaxTracker() {
       </div>
 
       {/* BEST PER LIFT */}
-      <div className="mt-4 grid grid-cols-3 gap-2.5">
+      <p className="mt-3 text-sm text-[var(--brand-muted)]">
+        Best estimated max for each lift, from the sets you log in guided
+        workouts and any hard sets you add below.
+      </p>
+
+      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {LIFTS.map((item) => {
-          const liftEntries = entries.filter(
-            (entry) => entry.lift === item.id
-          );
-          const best = liftEntries.length
-            ? Math.max(...liftEntries.map(entryMax))
-            : null;
+          // Manual entries plus sets logged in guided workouts.
+          // Sets over 10 reps are skipped: estimates get unreliable.
+          const estimates = [
+            ...entries
+              .filter((entry) => entry.lift === item.id)
+              .map(entryMax),
+            ...setLogs
+              .filter((log) => log.lift === item.id && log.reps <= MAX_REPS)
+              .map((log) => estimateOneRepMax(log.weight, log.reps)),
+          ];
+          const best = estimates.length ? Math.max(...estimates) : null;
 
           return (
             <div
@@ -136,7 +149,11 @@ export default function OneRepMaxTracker() {
               </p>
 
               <p className="mt-1 text-xs text-[#C9CFD3]">
-                {best ? "lb" : "No entries"}
+                {best
+                  ? item.perDumbbell
+                    ? "lb per dumbbell"
+                    : "lb"
+                  : "No entries yet"}
               </p>
             </div>
           );
@@ -170,7 +187,9 @@ export default function OneRepMaxTracker() {
           </label>
 
           <label className="block">
-            <span className={labelClass}>Weight (lb)</span>
+            <span className={labelClass}>
+              {isPerDumbbell(lift) ? "Lb per dumbbell" : "Weight (lb)"}
+            </span>
             <input
               type="number"
               inputMode="decimal"
