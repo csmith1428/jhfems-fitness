@@ -65,6 +65,51 @@ export function restBetweenSets(notes: string[]) {
   return 90;
 }
 
+export type MainLift = "squat" | "deadlift" | "bench";
+
+/*
+  Rest between sets for one move, in seconds. Reads notes like
+  "Rest 2–3 min on squats and bench, 60–90 sec on accessory exercises"
+  so heavy main lifts get the longer rest and everything else gets
+  the accessory rest. A range uses its middle (2–3 min = 2:30).
+  Falls back to 2:30 for main lifts and 90 sec for everything else.
+*/
+export function restForMove(notes: string[], mainLift: MainLift | null) {
+  let general: number | null = null;
+  let accessory: number | null = null;
+  let main: number | null = null;
+
+  for (const note of notes) {
+    if (!/^Rest\b/i.test(note)) continue;
+
+    const clauses = note.replace(/^Rest\s+/i, "").split(/[,;]\s*/);
+
+    for (const clause of clauses) {
+      const match = clause.match(
+        /^(\d+)(?:\s*[–-]\s*(\d+))?\s*(sec|min)\b\s*(.*)$/i
+      );
+      if (!match) continue;
+
+      const low = Number(match[1]);
+      const high = match[2] ? Number(match[2]) : low;
+      const unit = match[3].toLowerCase() === "min" ? 60 : 1;
+      const seconds = Math.round((((low + high) / 2) * unit) / 15) * 15;
+      const target = match[4].toLowerCase();
+
+      if (target === "" || /between (sets|rounds)/.test(target)) {
+        general = seconds;
+      } else if (/accessor/.test(target)) {
+        accessory = seconds;
+      } else if (mainLift && target.includes(mainLift)) {
+        main = seconds;
+      }
+    }
+  }
+
+  if (mainLift) return main ?? general ?? 150;
+  return accessory ?? general ?? 90;
+}
+
 // Short "4 × 6" label for the preview list; the rest of the sentence
 // still shows under it.
 export function shortSets(detail: string) {

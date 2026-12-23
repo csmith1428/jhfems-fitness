@@ -578,6 +578,7 @@ export const workoutLibrary: Workout[] = [
       "Glute bridges — 12",
       "Banded lateral walks — 10 steps each way",
       "Band pull-aparts — 12",
+      "Scap push-ups — 10",
       "2–3 progressively heavier squat warm-up sets",
     ],
     main: [
@@ -697,7 +698,8 @@ export const workoutLibrary: Workout[] = [
       "Hamstring rockers — 5 each side",
       "Glute bridges — 10",
       "Thread the needle — 5 each side",
-      "3 × 20 sec progressive efforts on the bike",
+      "Band pull-aparts — 12",
+      "3 × 20 sec progressive efforts: one each on the ski erg, bike and row",
       "2 min easy recovery",
     ],
     main: [
@@ -797,6 +799,7 @@ export const workoutLibrary: Workout[] = [
       "Bootstrappers — 10",
       "Pike push-ups — 8",
       "Sliding or bodyweight squats — 10",
+      "Banded good mornings — 10",
       "2 light practice rounds of the circuit movements",
     ],
     main: [
@@ -889,6 +892,7 @@ export const workoutLibrary: Workout[] = [
       "Glute bridges — 12",
       "Banded lateral walks — 10 steps each way",
       "Band pull-aparts — 12",
+      "Scap push-ups — 10",
       "2–3 progressively heavier squat warm-up sets",
     ],
     main: [
@@ -1019,7 +1023,8 @@ export const workoutLibrary: Workout[] = [
       "90/90 hip switches — 8",
       "Thread the needle — 5 each side",
       "Glute bridges — 10",
-      "3 × 20 sec progressive efforts on the bike",
+      "Band pull-aparts — 12",
+      "3 × 20 sec progressive efforts: one each on the ski erg, bike and row",
       "2 min easy recovery",
     ],
     main: [
@@ -1120,6 +1125,7 @@ export const workoutLibrary: Workout[] = [
       "Bootstrappers — 8",
       "Pike push-ups — 6",
       "Sliding or bodyweight squats — 10",
+      "Banded good mornings — 10",
       "2 light practice rounds of the circuit movements",
     ],
     main: [
@@ -1213,6 +1219,7 @@ export const workoutLibrary: Workout[] = [
       "Band pull-aparts — 12",
       "Push-ups — 8",
       "3 progressively heavier squat warm-up sets",
+      "2 progressively heavier bench press warm-up sets",
     ],
     main: [
       "Barbell back squat — 4 × 5, add 2.5–5% over Week 3",
@@ -1331,7 +1338,8 @@ export const workoutLibrary: Workout[] = [
       "Hamstring rockers — 5 each side",
       "Glute bridges — 10",
       "Thread the needle — 5 each side",
-      "3 × 20 sec progressive efforts on the bike",
+      "Band pull-aparts — 12",
+      "3 × 20 sec progressive efforts: one each on the ski erg, bike and row",
       "2 min easy recovery",
     ],
     main: [
@@ -1430,6 +1438,7 @@ export const workoutLibrary: Workout[] = [
       "Bootstrappers — 10",
       "Pike push-ups — 8",
       "Sliding or bodyweight squats — 10",
+      "Banded good mornings — 10",
       "2 light practice rounds of the circuit movements",
     ],
     main: [
@@ -1644,7 +1653,8 @@ export const workoutLibrary: Workout[] = [
       "Hamstring rockers — 5 each side",
       "Glute bridges — 10",
       "Thread the needle — 5 each side",
-      "3 × 20 sec progressive efforts on the bike",
+      "Band pull-aparts — 12",
+      "3 × 20 sec progressive efforts: one each on the ski erg, bike and row",
       "2 min easy recovery",
     ],
     main: [
@@ -1744,6 +1754,7 @@ export const workoutLibrary: Workout[] = [
       "Pike push-ups — 8",
       "Sliding or bodyweight squats — 10",
       "Thread the needle — 5 each side",
+      "Banded good mornings — 10",
       "2 light practice rounds of the circuit movements",
     ],
     main: [
@@ -1835,7 +1846,10 @@ export const workoutLibrary: Workout[] = [
       "Banded lateral walks — 10 steps each way",
       "Band pull-aparts — 12",
       "Cossack squats — 5 each side",
+      "Scap push-ups — 10",
+      "Front rack stretch with an empty barbell — 30 sec",
       "3 progressively heavier squat warm-up sets",
+      "2 progressively heavier bench press warm-up sets",
     ],
     main: [
       "Front squat — 4 × 5, start lighter than your back squat",
@@ -1955,7 +1969,8 @@ export const workoutLibrary: Workout[] = [
       "Hamstring rockers — 5 each side",
       "Glute bridges — 10",
       "Thread the needle — 5 each side",
-      "3 × 20 sec progressive efforts on the bike",
+      "Band pull-aparts — 12",
+      "3 × 20 sec progressive efforts: one each on the ski erg, bike and row",
       "2 min easy recovery",
     ],
     main: [
@@ -2055,6 +2070,8 @@ export const workoutLibrary: Workout[] = [
       "Pike push-ups — 8",
       "Sliding or bodyweight squats — 10",
       "Speed skaters — 10 each side",
+      "Banded good mornings — 10",
+      "Pogo hops — 20, light and quick",
       "2 light practice rounds of the circuit movements",
     ],
     main: [
@@ -2145,6 +2162,7 @@ export const workoutLibrary: Workout[] = [
       "Glute bridges — 12",
       "Banded lateral walks — 10 steps each way",
       "Band pull-aparts — 12",
+      "Scap push-ups — 10",
       "2–3 progressively heavier squat warm-up sets",
     ],
     main: [
@@ -2275,7 +2293,8 @@ export const workoutLibrary: Workout[] = [
       "90/90 hip switches — 8",
       "Thread the needle — 5 each side",
       "Glute bridges — 10",
-      "3 × 20 sec progressive efforts on the bike",
+      "Band pull-aparts — 12",
+      "3 × 20 sec progressive efforts: one each on the ski erg, bike and row",
       "2 min easy recovery",
     ],
     main: [
@@ -2376,6 +2395,7 @@ export const workoutLibrary: Workout[] = [
       "Bootstrappers — 8",
       "Pike push-ups — 6",
       "Sliding or bodyweight squats — 10",
+      "Banded good mornings — 10",
       "2 light practice rounds of the circuit movements",
     ],
     main: [
@@ -2468,7 +2488,9 @@ export const workoutLibrary: Workout[] = [
       "Banded lateral walks — 10 steps each way",
       "Band pull-aparts — 12",
       "Banded good mornings — 10",
+      "Scap push-ups — 10",
       "3 progressively heavier squat warm-up sets",
+      "2 progressively heavier bench press warm-up sets",
     ],
     main: [
       "Barbell back squat — 5 × 5, add 2.5–5% over Week 6",
@@ -2588,7 +2610,8 @@ export const workoutLibrary: Workout[] = [
       "Hamstring rockers — 5 each side",
       "Glute bridges — 10",
       "Thread the needle — 5 each side",
-      "3 × 20 sec progressive efforts on the bike",
+      "Band pull-aparts — 12",
+      "3 × 20 sec progressive efforts: one each on the ski erg, bike and row",
       "2 min easy recovery",
     ],
     main: [
@@ -2783,7 +2806,9 @@ export const workoutLibrary: Workout[] = [
       "Banded lateral walks — 10 steps each way",
       "Band pull-aparts — 12",
       "Deep squat hold — 30 sec",
+      "Scap push-ups — 10",
       "3 progressively heavier squat warm-up sets",
+      "2 progressively heavier bench press warm-up sets",
     ],
     main: [
       "Barbell back squat — 5 × 4, add 2.5–5% over Week 9",
@@ -2903,7 +2928,8 @@ export const workoutLibrary: Workout[] = [
       "Hamstring rockers — 5 each side",
       "Glute bridges — 10",
       "Thread the needle — 5 each side",
-      "3 × 20 sec progressive efforts on the bike",
+      "Band pull-aparts — 12",
+      "3 × 20 sec progressive efforts: one each on the ski erg, bike and row",
       "2 min easy recovery",
     ],
     main: [
@@ -3003,6 +3029,7 @@ export const workoutLibrary: Workout[] = [
       "Pike push-ups — 8",
       "Sliding or bodyweight squats — 10",
       "Inchworm to downward dog — 6",
+      "Banded good mornings — 10",
       "2 light practice rounds of the circuit movements",
     ],
     main: [
@@ -3095,6 +3122,7 @@ export const workoutLibrary: Workout[] = [
       "Band pull-aparts — 12",
       "Scap push-ups — 10",
       "3 progressively heavier squat warm-up sets",
+      "2 progressively heavier bench press warm-up sets",
     ],
     main: [
       "Barbell back squat — 5 × 3, the heaviest of the program (RPE 8–9)",
@@ -3214,7 +3242,8 @@ export const workoutLibrary: Workout[] = [
       "Hamstring rockers — 5 each side",
       "Glute bridges — 10",
       "Thread the needle — 5 each side",
-      "3 × 20 sec progressive efforts on the bike",
+      "Band pull-aparts — 12",
+      "3 × 20 sec progressive efforts: one each on the ski erg, bike and row",
       "2 min easy recovery",
     ],
     main: [
@@ -3314,6 +3343,7 @@ export const workoutLibrary: Workout[] = [
       "Pike push-ups — 8",
       "Sliding or bodyweight squats — 10",
       "Cossack squats — 5 each side",
+      "Banded good mornings — 10",
       "2 light practice rounds of the circuit movements",
     ],
     main: [

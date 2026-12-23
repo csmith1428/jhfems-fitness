@@ -1,6 +1,20 @@
 import type { Workout } from "@/data/workouts";
 import { splitWorkoutLines } from "@/lib/workoutText";
-import { parseSets, restBetweenSets } from "@/lib/workoutInfo";
+import {
+  parseSets,
+  restForMove,
+  type MainLift,
+} from "@/lib/workoutInfo";
+import { liftForMove } from "@/lib/oneRepMax";
+
+// Heavy barbell lifts get the longer rest the workout notes give them.
+function mainLiftFor(moveName: string): MainLift | null {
+  const lift = liftForMove(moveName);
+  if (lift === "back-squat" || lift === "front-squat") return "squat";
+  if (lift === "deadlift") return "deadlift";
+  if (lift === "bench-press") return "bench";
+  return null;
+}
 
 /*
   Turns a workout (plain sentences) into a list of "phases" that the
@@ -270,10 +284,9 @@ export function buildPhases(
   if (workout.format === "strength") {
     const { moves, notes } = splitWorkoutLines(mainLines);
 
-    const restSeconds = restBetweenSets(notes);
-
     moves.forEach((move, index) => {
       const plan = parseSets(move.detail);
+      const restSeconds = restForMove(notes, mainLiftFor(move.name));
       const counter = `Move ${index + 1} of ${moves.length}`;
 
       if (!plan || plan.sets < 1) {

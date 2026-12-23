@@ -5,10 +5,11 @@
   To change when the program starts, edit this one line.
   Use the format YYYY-MM-DD.
 
-  The pilot starts Monday, November 30, 2026. Keep this date a
-  Monday so every program week runs Monday through Sunday.
+  The program starts Monday, January 4, 2027. Keep this date a
+  Monday so every program week runs Monday through Sunday. Before
+  this date the app shows Week 1 as a preview.
 */
-export const PROGRAM_START_DATE = "2026-11-30";
+export const PROGRAM_START_DATE = "2027-01-04";
 
 export const TOTAL_WEEKS = 12;
 
