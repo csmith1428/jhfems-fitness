@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import InfoTip from "@/components/InfoTip";
 import { useSavedLevel } from "@/lib/level";
 import {
   LIFTS,
@@ -116,12 +117,12 @@ export default function OneRepMaxTracker() {
       </div>
 
       {/* BEST PER LIFT */}
-      <p className="mt-3 text-sm text-[var(--brand-muted)]">
+      <InfoTip label="About your 1-rep max">
         Best estimated max for each lift, from the sets you log in guided
         workouts and any hard sets you add below.
-      </p>
+      </InfoTip>
 
-      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div className="mt-1 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {LIFTS.map((item) => {
           // Manual entries plus sets logged in guided workouts.
           // Sets over 10 reps are skipped: estimates get unreliable.
@@ -164,13 +165,13 @@ export default function OneRepMaxTracker() {
       <div className="mt-4 rounded-2xl bg-[#161A1D] p-5 shadow-[0_2px_8px_rgba(20,24,27,0.07)]">
         <h3 className="text-base font-semibold">Log a hard set</h3>
 
-        <p className="mt-1 text-sm leading-relaxed text-[var(--brand-muted)]">
+        <InfoTip label="About logging a hard set">
           Enter the weight and reps of a hard set with good form (3–5
           reps works best). The app estimates your max, so you never
           have to attempt one.
-        </p>
+        </InfoTip>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mt-1 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label className="block">
             <span className={labelClass}>Lift</span>
             <select

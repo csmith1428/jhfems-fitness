@@ -2,7 +2,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import AppHeader from "@/components/AppHeader";
 import { workoutLibrary } from "@/data/workouts";
 import { useCurrentWeek } from "@/lib/useCurrentWeek";
@@ -22,10 +23,17 @@ function focusLabel(category: string) {
     : category.toUpperCase();
 }
 
-export default function WorkoutsPage() {
+function WorkoutsList() {
   const currentWeek = useCurrentWeek();
   const ready = currentWeek !== null;
-  const CURRENT_WEEK = currentWeek ?? 1;
+  const thisWeek = currentWeek ?? 1;
+
+  // The 12-week map links here with ?week=N to catch up on a past week.
+  // Future weeks stay locked, so they fall back to this week.
+  const asked = Number(useSearchParams().get("week"));
+  const lastOpen = process.env.NODE_ENV === "development" ? 12 : thisWeek;
+  const CURRENT_WEEK =
+    Number.isInteger(asked) && asked >= 1 && asked <= lastOpen ? asked : thisWeek;
 
   const workouts = workoutLibrary
     .filter((workout) => workout.week === CURRENT_WEEK)
@@ -92,6 +100,15 @@ export default function WorkoutsPage() {
           <p className="font-label text-[11px] uppercase tracking-widest text-[#FF5A5F]">
             Week {String(CURRENT_WEEK).padStart(2, "0")} of 12
           </p>
+
+          {CURRENT_WEEK !== thisWeek && (
+            <Link
+              href="/workouts"
+              className="mt-1 inline-flex min-h-11 items-center font-label text-[11px] tracking-[0.14em] text-[#FF5A5F]"
+            >
+              BACK TO THIS WEEK →
+            </Link>
+          )}
 
           <h1 className="mt-1 font-display text-5xl font-extrabold uppercase leading-none">
             Your workouts
@@ -166,5 +183,13 @@ export default function WorkoutsPage() {
         </Link>
       </div>
     </main>
+  );
+}
+
+export default function WorkoutsPage() {
+  return (
+    <Suspense fallback={null}>
+      <WorkoutsList />
+    </Suspense>
   );
 }

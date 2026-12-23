@@ -39,7 +39,6 @@ export default function HomePage() {
 
   const profile = useProfile();
   const name = profile.status === "ready" ? profile.profile?.name : undefined;
-  const station = profile.status === "ready" ? profile.profile?.station : undefined;
 
   const stored = useStoredString(HISTORY_KEY);
   const history = stored.status === "ready" ? parseHistory(stored.value) : null;
@@ -49,6 +48,7 @@ export default function HomePage() {
   const stats = useProgramStats();
   const prs = useCountUp(stats.prsThisMonth, stats.loaded);
   const percent = useCountUp(stats.percent, stats.loaded);
+  const thisMonth = useCountUp(stats.monthCount, stats.loaded);
 
   const thisWeek = workoutLibrary
     .filter((workout) => workout.week === week)
@@ -124,11 +124,9 @@ export default function HomePage() {
             <p className="mt-1.5 font-label text-[10px] tracking-[0.14em] text-[#9AA3A9]">PROGRAM</p>
           </Link>
           <Link href="/progress" className="rounded-2xl bg-[#161A1D] px-3.5 py-4">
-            <p className="font-display text-[28px] font-extrabold uppercase leading-[40px] text-[#FF5A5F]">
+            <p className="font-display text-[40px] font-extrabold leading-none">{thisMonth}</p>
+            <p className="mt-1.5 truncate font-label text-[10px] uppercase tracking-[0.14em] text-[#FF5A5F]">
               {stats.league.name}
-            </p>
-            <p className="mt-1.5 font-label text-[10px] tracking-[0.14em] text-[#9AA3A9]">
-              {station ? `STATION ${station}` : "LEAGUE"}
             </p>
           </Link>
         </section>

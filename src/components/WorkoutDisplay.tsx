@@ -213,11 +213,6 @@ export default function WorkoutDisplay({
 
       {!scrolling && (
         <>
-          {/* HOW DO YOU WANT IT? */}
-          <p className="pt-2 font-label text-xs tracking-[0.18em] text-[var(--brand-muted)]">
-            HOW DO YOU WANT IT?
-          </p>
-
           <button
             type="button"
             onClick={() => setGuided(true)}

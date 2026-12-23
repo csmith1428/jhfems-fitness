@@ -58,21 +58,6 @@ export default function ProgressPage() {
       new Date(a.completedAt).getTime()
   );
 
-  // Count distinct local calendar days.
-  const trainingDays = new Set(
-    sessions.flatMap((session) => {
-      const date = new Date(session.completedAt);
-
-      if (Number.isNaN(date.getTime())) {
-        return [];
-      }
-
-      return [
-        `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`,
-      ];
-    })
-  ).size;
-
   return (
     <main className="min-h-screen bg-[var(--brand-canvas)] pb-28 text-[var(--brand-ink)] md:pb-10">
       <div className="mx-auto max-w-2xl px-5 pt-6 sm:px-8 sm:pt-9">
@@ -165,15 +150,15 @@ export default function ProgressPage() {
 
               <div className="rounded-3xl bg-[var(--brand-night)] p-5 text-white">
                 <p className="font-label text-[11px] uppercase tracking-widest text-[#AEB6BC]">
-                  Training days
+                  Week streak
                 </p>
 
                 <p className="mt-3 font-display text-6xl font-extrabold leading-none tabular-nums">
-                  {trainingDays}
+                  {stats.streak}
                 </p>
 
                 <p className="mt-2 text-xs text-[#C9CFD3]">
-                  Days with activity
+                  Weeks in a row with 3+
                 </p>
               </div>
             </section>
