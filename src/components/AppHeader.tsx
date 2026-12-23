@@ -11,7 +11,8 @@ const links: { label: string; href: string; tab: Tab }[] = [
 
 export default function AppHeader({ active }: { active: Tab }) {
   return (
-    <header className="mb-6 flex items-center justify-between gap-5">
+    // Desktop only: phones use the bottom menu, so the top stays clean.
+    <header className="mb-6 hidden items-center justify-between gap-5 md:flex">
       <Link href="/" className="flex min-w-0 items-center gap-3">
         <div
           aria-hidden="true"
@@ -47,7 +48,7 @@ export default function AppHeader({ active }: { active: Tab }) {
               className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
                 selected
                   ? "bg-[var(--brand-night)] text-white"
-                  : "bg-white text-[var(--brand-ink)] shadow-[0_1px_4px_rgba(20,24,27,0.10)] hover:bg-[#EEF0EC]"
+                  : "bg-[#161A1D] text-[var(--brand-ink)] shadow-[0_1px_4px_rgba(20,24,27,0.10)] hover:bg-[#22282C]"
               }`}
             >
               {link.label}

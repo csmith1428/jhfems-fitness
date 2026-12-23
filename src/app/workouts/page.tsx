@@ -89,7 +89,7 @@ export default function WorkoutsPage() {
         <AppHeader active="workouts" />
 
         <section className="mb-6">
-          <p className="font-label text-[11px] uppercase tracking-widest text-[var(--brand-red)]">
+          <p className="font-label text-[11px] uppercase tracking-widest text-[#FF5A5F]">
             Week {String(CURRENT_WEEK).padStart(2, "0")} of 12
           </p>
 
@@ -103,7 +103,7 @@ export default function WorkoutsPage() {
         </section>
 
         {historyError && (
-          <p role="alert" className="mb-5 text-sm text-[var(--brand-red)]">
+          <p role="alert" className="mb-5 text-sm text-[#FF5A5F]">
             Saved progress could not be loaded.
             Your records have not been changed.
           </p>
@@ -117,11 +117,11 @@ export default function WorkoutsPage() {
               <Link
                 key={workout.id}
                 href={`/workouts/${workout.id}`}
-                className="group flex min-h-44 flex-col justify-between rounded-3xl bg-white p-6 shadow-[0_2px_10px_rgba(20,24,27,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(20,24,27,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-red)]"
+                className="group flex min-h-44 flex-col justify-between rounded-3xl bg-[#161A1D] p-6 shadow-[0_2px_10px_rgba(20,24,27,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(20,24,27,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-red)]"
               >
                 <div>
                   <div className="mb-3 flex items-center justify-between gap-3">
-                    <span className="font-label text-[11px] uppercase tracking-widest text-[var(--brand-red)]">
+                    <span className="font-label text-[11px] uppercase tracking-widest text-[#FF5A5F]">
                       {focusLabel(workout.category)}
                     </span>
 
@@ -138,7 +138,7 @@ export default function WorkoutsPage() {
                   </h2>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between gap-4 border-t border-[#E3E6E2] pt-4">
+                <div className="mt-6 flex items-center justify-between gap-4 border-t border-[#2C343A] pt-4">
                   <span className="font-label text-[11px] uppercase tracking-widest text-[var(--brand-muted)]">
                     {workout.duration}
                   </span>
@@ -160,7 +160,7 @@ export default function WorkoutsPage() {
 
         <Link
           href="/program"
-          className="mt-8 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--brand-red)] hover:underline"
+          className="mt-8 inline-flex min-h-11 items-center text-sm font-semibold text-[#FF5A5F] hover:underline"
         >
           Explore the 12-week program →
         </Link>

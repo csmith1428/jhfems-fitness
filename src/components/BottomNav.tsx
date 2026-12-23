@@ -80,7 +80,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E3E6E2] bg-white/95 shadow-[0_-5px_22px_rgba(20,24,27,0.07)] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-[#2C343A] bg-[#0E1113]/95 shadow-[0_-5px_22px_rgba(20,24,27,0.07)] backdrop-blur-md md:hidden"
       style={{
         paddingBottom: "env(safe-area-inset-bottom)",
       }}
@@ -100,8 +100,8 @@ export default function BottomNav() {
               aria-current={active ? "page" : undefined}
               className={`relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#D83036] ${
                 active
-                  ? "text-[#D83036]"
-                  : "text-[#5B6670] hover:text-[#14181B]"
+                  ? "text-[#FF5A5F]"
+                  : "text-[#9AA3A9] hover:text-[#F4F5F3]"
               }`}
             >
               {active && (

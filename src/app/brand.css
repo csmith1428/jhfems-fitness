@@ -4,7 +4,9 @@
   Central Brand Design System
 
   Change these values to update components
-  that use our shared brand colors.
+  that use our shared brand colors. The app is dark:
+  canvas is near-black, cards are charcoal, words are white,
+  and red is kept for the one main action on each screen.
 */
 
 :root {
@@ -20,14 +22,14 @@
   --brand-panel: #303639;
 
   /* LIGHT SURFACES */
-  --brand-canvas: #F8F9F7;
+  --brand-canvas: #0B0D0F;
   --brand-ivory: #F6F7EB;
   --brand-white: #FFFFFF;
 
   /* TEXT AND BORDERS */
-  --brand-night: #101315;
-  --brand-night-card: #1D2226;
-  --brand-ink: #14181B;
-  --brand-muted: #5B6670;
-  --brand-border: #DEE4E6;
+  --brand-night: #161A1D;
+  --brand-night-card: #22282C;
+  --brand-ink: #F4F5F3;
+  --brand-muted: #9AA3A9;
+  --brand-border: #2C343A;
 }

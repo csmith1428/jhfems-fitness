@@ -3,6 +3,7 @@
 import Link from "next/link";
 import AppHeader from "@/components/AppHeader";
 import OneRepMaxTracker from "@/components/OneRepMaxTracker";
+import { LEAGUES, useProgramStats } from "@/lib/programStats";
 import { workoutLibrary } from "@/data/workouts";
 import { useStoredString } from "@/lib/useStoredString";
 import { HISTORY_KEY, parseHistory } from "@/lib/workoutHistory";
@@ -43,6 +44,7 @@ function formatDate(dateString: string) {
 }
 
 export default function ProgressPage() {
+  const stats = useProgramStats();
   const stored = useStoredString(HISTORY_KEY);
   const loaded = stored.status !== "loading";
   const history =
@@ -87,17 +89,51 @@ export default function ProgressPage() {
           </h1>
         </section>
 
+        {/* LEAGUE THIS MONTH */}
+        <section
+          aria-label="Your league this month"
+          className="pop-in mt-6 rounded-3xl border-[1.5px] border-[var(--brand-red)] bg-[#2A1416] p-5"
+        >
+          <p className="font-label text-[11px] tracking-[0.16em] text-[#FF9EA2]">
+            YOUR LEAGUE · {stats.monthCount} WORKOUTS THIS MONTH
+          </p>
+          <p className="mt-2 font-display text-6xl font-extrabold uppercase leading-none">
+            {stats.league.name}
+          </p>
+          <p className="mt-2 text-sm text-[#E4C9CA]">
+            {stats.league.next
+              ? `${stats.league.toNext} more to ${stats.league.next}`
+              : "Top league. Hold it."}
+          </p>
+          <div className="mt-4 flex gap-1.5">
+            {LEAGUES.map((league, i) => (
+              <span
+                key={league.name}
+                className={`flex-1 rounded-lg py-2 text-center font-label text-[9px] tracking-[0.08em] ${
+                  i === stats.league.index
+                    ? "bg-[var(--brand-red)] text-white"
+                    : i < stats.league.index
+                      ? "bg-[#3A2023] text-[#E4C9CA]"
+                      : "border border-dashed border-[#5A3A3D] text-[#C9A9AB]"
+                }`}
+              >
+                {league.name.toUpperCase()}
+              </span>
+            ))}
+          </div>
+        </section>
+
         {!loaded ? (
           <section
             role="status"
-            className="mt-6 rounded-2xl bg-white p-8 text-sm text-[var(--brand-muted)]"
+            className="mt-6 rounded-2xl bg-[#161A1D] p-8 text-sm text-[var(--brand-muted)]"
           >
             Loading your training history...
           </section>
         ) : loadError ? (
           <section
             role="alert"
-            className="mt-6 rounded-2xl border border-[var(--brand-red)] bg-white p-8"
+            className="mt-6 rounded-2xl border border-[var(--brand-red)] bg-[#161A1D] p-8"
           >
             <h2 className="font-display text-2xl font-extrabold uppercase">
               Unable to load workout history
@@ -144,7 +180,7 @@ export default function ProgressPage() {
 
             {/* WORKOUT HISTORY */}
             <section className="mt-8">
-              <div className="flex items-end justify-between gap-4 border-b-2 border-[var(--brand-ink)] pb-1.5">
+              <div className="flex items-end justify-between gap-4 border-b-2 border-[#2C343A] pb-1.5">
                 <h2 className="font-display text-2xl font-extrabold uppercase">
                   Workout history
                 </h2>
@@ -173,7 +209,7 @@ export default function ProgressPage() {
                   </Link>
                 </div>
               ) : (
-                <div className="divide-y divide-[#E3E6E2]">
+                <div className="divide-y divide-[#2C343A]">
                   {sortedSessions.map((session) => (
                     <article key={session.id} className="py-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -207,7 +243,7 @@ export default function ProgressPage() {
                       </div>
 
                       {session.notes && (
-                        <div className="mt-3 rounded-xl bg-white p-4 sm:ml-10">
+                        <div className="mt-3 rounded-xl bg-[#161A1D] p-4 sm:ml-10">
                           <p className="mb-1 font-label text-[11px] uppercase tracking-widest text-[var(--brand-muted)]">
                             Session notes
                           </p>
@@ -227,7 +263,7 @@ export default function ProgressPage() {
 
         <OneRepMaxTracker />
 
-        <footer className="mt-12 border-t border-[#E3E6E2] pt-5">
+        <footer className="mt-12 border-t border-[#2C343A] pt-5">
           <p className="max-w-xl text-xs leading-relaxed text-[var(--brand-muted)]">
             Development preview: workout history and 1RM entries are stored in this
             browser only. It does not sync between devices, and

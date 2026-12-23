@@ -1,7 +1,6 @@
 
 import { Suspense } from "react";
 import Link from "next/link";
-import WorkoutCompletion from "@/components/WorkoutCompletion";
 import WorkoutDisplay from "@/components/WorkoutDisplay";
 import { workoutLibrary } from "@/data/workouts";
 
@@ -26,13 +25,13 @@ async function WorkoutDetails({
             Workout not found
           </h1>
 
-          <p className="mt-3 text-[#596A74]">
+          <p className="mt-3 text-[#9AA3A9]">
             This workout isn&apos;t available in the program.
           </p>
 
           <Link
             href="/"
-            className="mt-6 inline-block font-semibold text-[#C53D2A]"
+            className="mt-6 inline-block font-semibold text-[#FF5A5F]"
           >
             ← Back to workouts
           </Link>
@@ -57,7 +56,7 @@ async function WorkoutDetails({
           <Link
             href="/workouts"
             aria-label="Back to workouts"
-            className="flex h-11 w-11 items-center justify-center rounded-xl bg-white shadow-[0_2px_8px_rgba(20,24,27,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-red)]"
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#161A1D] shadow-[0_2px_8px_rgba(20,24,27,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-red)]"
           >
             <svg
               width="20"
@@ -85,7 +84,7 @@ async function WorkoutDetails({
             {workout.title}
           </h1>
 
-          <p className="mt-2 font-label text-[11px] uppercase tracking-widest text-[var(--brand-red)]">
+          <p className="mt-2 font-label text-[11px] uppercase tracking-widest text-[#FF5A5F]">
             {focusLabel}
           </p>
 
@@ -99,16 +98,6 @@ async function WorkoutDetails({
           <WorkoutDisplay workout={workout} />
         </section>
 
-        {/* WORKOUT TRACKING */}
-        <section
-          aria-label="Workout completion and history"
-          className="mt-6"
-        >
-          <WorkoutCompletion
-            key={workout.id}
-            workoutId={workout.id}
-          />
-        </section>
       </div>
     </main>
   );
@@ -134,7 +123,7 @@ export default function WorkoutPage({
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#F8F9F7] p-10 text-[#293035]">
+        <main className="min-h-screen bg-[#0B0D0F] p-10 text-[#F4F5F3]">
           Loading workout...
         </main>
       }

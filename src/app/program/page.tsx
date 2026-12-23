@@ -80,7 +80,7 @@ export default function ProgramPage() {
           </p>
 
           {PREVIEW_ALL_WEEKS && (
-            <p className="mt-2 font-label text-[11px] uppercase tracking-widest text-[var(--brand-red)]">
+            <p className="mt-2 font-label text-[11px] uppercase tracking-widest text-[#FF5A5F]">
               Dev preview: all weeks unlocked
             </p>
           )}
@@ -111,10 +111,10 @@ export default function ProgramPage() {
                   isSelected
                     ? "bg-[var(--brand-red)] text-white shadow-[0_8px_18px_rgba(216,48,54,0.28)]"
                     : phase.recovery
-                      ? "bg-[#E9ECEA] text-[var(--brand-muted)]"
+                      ? "border border-dashed border-[#2C343A] bg-transparent text-[var(--brand-muted)]"
                       : isFuture
-                        ? "bg-white/60 text-[#6B7680]"
-                        : "bg-white text-[var(--brand-ink)] shadow-[0_2px_8px_rgba(20,24,27,0.07)] hover:shadow-[0_4px_14px_rgba(20,24,27,0.12)]"
+                        ? "bg-[#161A1D]/60 text-[#9AA3A9]"
+                        : "bg-[#161A1D] text-[var(--brand-ink)] shadow-[0_2px_8px_rgba(20,24,27,0.07)] hover:shadow-[0_4px_14px_rgba(20,24,27,0.12)]"
                 }`}
               >
                 <span
@@ -137,7 +137,7 @@ export default function ProgramPage() {
 
         {/* SELECTED WEEK */}
         <section className="mt-8">
-          <div className="flex items-end justify-between gap-4 border-b-2 border-[var(--brand-ink)] pb-1.5">
+          <div className="flex items-end justify-between gap-4 border-b-2 border-[#2C343A] pb-1.5">
             <h2 className="font-display text-2xl font-extrabold uppercase">
               Week {weekLabel(selectedWeek)} ·{" "}
               {weekPhase(selectedWeek).label}
@@ -153,7 +153,7 @@ export default function ProgramPage() {
               <Link
                 key={workout.id}
                 href={`/workouts/${workout.id}`}
-                className="flex min-h-16 items-center gap-3 border-b border-[#E3E6E2] py-2 transition-colors hover:bg-white/60"
+                className="flex min-h-16 items-center gap-3 border-b border-[#2C343A] py-2 transition-colors hover:bg-[#161A1D]"
               >
                 <div className="min-w-0 flex-1">
                   <h3 className="text-base font-semibold">
@@ -165,7 +165,7 @@ export default function ProgramPage() {
                   </p>
                 </div>
 
-                <span aria-hidden="true" className="text-xl text-[#6B7680]">
+                <span aria-hidden="true" className="text-xl text-[#9AA3A9]">
                   ›
                 </span>
               </Link>
@@ -173,7 +173,7 @@ export default function ProgramPage() {
           </div>
 
           {weeklyWorkouts.length === 0 && (
-            <div className="mt-3 rounded-2xl bg-white p-6">
+            <div className="mt-3 rounded-2xl bg-[#161A1D] p-6">
               <p className="text-sm text-[var(--brand-muted)]">
                 No workouts have been added for this week yet.
               </p>
