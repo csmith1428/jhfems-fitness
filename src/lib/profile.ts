@@ -21,7 +21,8 @@ export type Profile = {
 
 export const PROFILE_KEY = "jhfems-profile";
 
-export const STATIONS = [1, 2, 3, 4, 5, 6];
+// The department has no Station 5.
+export const STATIONS = [1, 2, 3, 4, 6, 7];
 
 function isProfile(value: unknown): value is Profile {
   if (!value || typeof value !== "object") return false;

@@ -1,10 +1,9 @@
 
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 import AppHeader from "@/components/AppHeader";
-import { workoutLibrary } from "@/data/workouts";
+import InfoTip from "@/components/InfoTip";
 import { TOTAL_WEEKS, weekPhase } from "@/lib/programWeek";
 import { useCurrentWeek } from "@/lib/useCurrentWeek";
 
@@ -13,21 +12,8 @@ const weeks = Array.from(
   (_, index) => index + 1
 );
 
-const workoutOrder: Record<string, number> = {
-  "Strength A": 0,
-  "Strength B": 1,
-  Conditioning: 2,
-  "Functional Fitness": 3,
-};
-
 function weekLabel(week: number) {
   return String(week).padStart(2, "0");
-}
-
-function focusLabel(category: string) {
-  return category.toUpperCase() === "ENGINE"
-    ? "CARDIO + ENDURANCE"
-    : category.toUpperCase();
 }
 
 // While running locally (npm run dev) every week is unlocked so the
@@ -39,17 +25,7 @@ export default function ProgramPage() {
   const ready = currentWeek !== null;
   const CURRENT_WEEK = currentWeek ?? 1;
 
-  // null means "follow the current week".
-  const [pickedWeek, setSelectedWeek] = useState<number | null>(null);
-  const selectedWeek = pickedWeek ?? CURRENT_WEEK;
-
-  const weeklyWorkouts = workoutLibrary
-    .filter((workout) => workout.week === selectedWeek)
-    .sort(
-      (a, b) =>
-        (workoutOrder[a.title] ?? 99) -
-        (workoutOrder[b.title] ?? 99)
-    );
+  const router = useRouter();
 
   return (
     <main className="min-h-screen bg-[var(--brand-canvas)] pb-28 text-[var(--brand-ink)] md:pb-10">
@@ -70,14 +46,11 @@ export default function ProgramPage() {
             Your 12 weeks
           </h1>
 
-          <p className="mt-2 text-sm leading-relaxed text-[var(--brand-muted)]">
+          <InfoTip label="About your 12 weeks">
             Build, recover, build harder. Week 12 repeats Week 1 so you
-            can see how far you came.
-          </p>
-
-          <p className="mt-1 text-sm leading-relaxed text-[var(--brand-muted)]">
-            Missed a workout? Tap any past week to finish it late.
-          </p>
+            can see how far you came. Missed a workout? Tap any past
+            week to finish it late.
+          </InfoTip>
 
           {PREVIEW_ALL_WEEKS && (
             <p className="mt-2 font-label text-[11px] uppercase tracking-widest text-[#FF5A5F]">
@@ -94,7 +67,7 @@ export default function ProgramPage() {
           {weeks.map((week) => {
             const isCurrent = week === CURRENT_WEEK;
             const isFuture = week > CURRENT_WEEK && !PREVIEW_ALL_WEEKS;
-            const isSelected = week === selectedWeek;
+            const isSelected = isCurrent;
             const phase = weekPhase(week);
 
             return (
@@ -102,11 +75,10 @@ export default function ProgramPage() {
                 key={week}
                 type="button"
                 disabled={isFuture}
-                aria-pressed={isSelected}
                 aria-label={`Week ${week}, ${phase.label}${
                   isCurrent ? ", current week" : ""
                 }`}
-                onClick={() => setSelectedWeek(week)}
+                onClick={() => router.push(`/workouts?week=${week}`)}
                 className={`flex h-24 flex-col justify-between rounded-2xl p-3 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-red)] ${
                   isSelected
                     ? "bg-[var(--brand-red)] text-white shadow-[0_8px_18px_rgba(216,48,54,0.28)]"
@@ -135,51 +107,6 @@ export default function ProgramPage() {
           })}
         </section>
 
-        {/* SELECTED WEEK */}
-        <section className="mt-8">
-          <div className="flex items-end justify-between gap-4 border-b-2 border-[#2C343A] pb-1.5">
-            <h2 className="font-display text-2xl font-extrabold uppercase">
-              Week {weekLabel(selectedWeek)} ·{" "}
-              {weekPhase(selectedWeek).label}
-            </h2>
-
-            <span className="pb-0.5 font-label text-[11px] uppercase tracking-widest text-[var(--brand-muted)]">
-              {weeklyWorkouts.length} sessions
-            </span>
-          </div>
-
-          <div>
-            {weeklyWorkouts.map((workout) => (
-              <Link
-                key={workout.id}
-                href={`/workouts/${workout.id}`}
-                className="flex min-h-16 items-center gap-3 border-b border-[#2C343A] py-2 transition-colors hover:bg-[#161A1D]"
-              >
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-base font-semibold">
-                    {workout.title}
-                  </h3>
-
-                  <p className="font-label text-[11px] uppercase tracking-wide text-[var(--brand-muted)]">
-                    {workout.duration} · {focusLabel(workout.category)}
-                  </p>
-                </div>
-
-                <span aria-hidden="true" className="text-xl text-[#9AA3A9]">
-                  ›
-                </span>
-              </Link>
-            ))}
-          </div>
-
-          {weeklyWorkouts.length === 0 && (
-            <div className="mt-3 rounded-2xl bg-[#161A1D] p-6">
-              <p className="text-sm text-[var(--brand-muted)]">
-                No workouts have been added for this week yet.
-              </p>
-            </div>
-          )}
-        </section>
       </div>
     </main>
   );

@@ -15,7 +15,7 @@ export default function ProgramBar() {
   return (
     <Link
       href="/progress"
-      aria-label={`Program progress: ${stats.done} of ${stats.total} workouts`}
+      aria-label={`${stats.done} of ${stats.total} workouts done`}
       className="sticky top-0 z-40 block bg-[#0B0D0F]/90 backdrop-blur-md"
       style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
     >
@@ -27,7 +27,7 @@ export default function ProgramBar() {
           />
         </div>
         <p className="mt-1.5 font-label text-[10px] tracking-[0.18em] text-[#9AA3A9]">
-          PROGRAM {stats.loaded ? stats.done : "–"} / {stats.total}
+          WORKOUTS {stats.loaded ? stats.done : "–"} / {stats.total}
         </p>
       </div>
     </Link>

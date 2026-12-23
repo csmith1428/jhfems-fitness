@@ -98,6 +98,41 @@ export function findRecords(logs: SetLog[], entries: MaxEntry[]) {
   return records;
 }
 
+// Monday of the week a day falls in, as YYYY-MM-DD.
+function weekStart(day: string, weeksBack = 0) {
+  const [y, m, d] = day.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  date.setDate(date.getDate() - ((date.getDay() + 6) % 7) - weeksBack * 7);
+  return localDay(date);
+}
+
+/*
+  Weekly streak: weeks in a row with 3 or more workouts. A daily
+  streak would punish the 48/96 schedule. The week in progress only
+  adds to the streak once it reaches 3; it never breaks it.
+*/
+export const STREAK_TARGET = 3;
+
+export function weekStreak(sessionDays: string[], today: string) {
+  if (!today) return 0;
+
+  const counts = new Map<string, number>();
+  for (const day of sessionDays) {
+    const start = weekStart(day);
+    counts.set(start, (counts.get(start) ?? 0) + 1);
+  }
+
+  let back = (counts.get(weekStart(today)) ?? 0) >= STREAK_TARGET ? 0 : 1;
+  let streak = 0;
+
+  while ((counts.get(weekStart(today, back)) ?? 0) >= STREAK_TARGET) {
+    streak += 1;
+    back += 1;
+  }
+
+  return streak;
+}
+
 export function programNumbers(
   sessions: WorkoutSession[],
   logs: SetLog[],
@@ -117,6 +152,12 @@ export function programNumbers(
   ).length;
 
   const records = findRecords(logs, entries);
+  const streak = weekStreak(
+    sessions
+      .filter((session) => known.has(session.workoutId))
+      .map((session) => localDay(new Date(session.completedAt))),
+    today
+  );
 
   return {
     done,
@@ -124,6 +165,7 @@ export function programNumbers(
     percent: Math.round((done / TOTAL_WORKOUTS) * 100),
     monthCount,
     league: leagueFor(monthCount),
+    streak,
     prsThisMonth: records.filter((record) => record.day.slice(0, 7) === month).length,
     prsToday: records.filter((record) => record.day === today),
   };
