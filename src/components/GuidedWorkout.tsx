@@ -6,6 +6,14 @@ import DoneCard from "@/components/DoneCard";
 import { playCue, unlockAudio } from "@/lib/cues";
 import { buildPhases, formatClock, type Phase } from "@/lib/guidedPlan";
 import { useWorkoutLog } from "@/lib/workoutHistory";
+import { isPerDumbbell, liftForMove } from "@/lib/oneRepMax";
+import {
+  MAX_LOG_REPS,
+  MAX_LOG_WEIGHT,
+  localDay,
+  suggestWeight,
+  useSetLog,
+} from "@/lib/setLog";
 import { writeStoredString } from "@/lib/useStoredString";
 import {
   progressKey as makeProgressKey,
@@ -160,6 +168,81 @@ export default function GuidedWorkout({
 
   const phase = phases[state.index];
   const next = phases[state.index + 1];
+
+  // WEIGHT LOGGING (strength sets of tracked lifts only)
+  const setLog = useSetLog();
+  const [entry, setEntry] = useState<{
+    index: number;
+    weight: string;
+    reps: string;
+  } | null>(null);
+
+  const lift =
+    phase.duration === undefined &&
+    phase.sets !== undefined &&
+    phase.move !== undefined
+      ? liftForMove(phase.title)
+      : null;
+  const suggestion = lift
+    ? suggestWeight(lift, workout.week, setLog.logs, log.sessions)
+    : null;
+
+  let current = entry && entry.index === state.index ? entry : null;
+
+  if (lift && phase.sets && !current) {
+    const today = localDay();
+    const todays = setLog.logs.filter(
+      (item) =>
+        item.workoutId === workout.id &&
+        item.move === phase.move &&
+        item.day === today
+    );
+    const sameSet = todays.find((item) => item.set === phase.sets?.n);
+    const earlier = todays
+      .filter((item) => item.set < (phase.sets?.n ?? 0))
+      .sort((a, b) => b.set - a.set)[0];
+    const plannedReps = phase.detail?.match(/·\s*(\d+)/)?.[1] ?? "";
+    const weight =
+      sameSet?.weight ?? earlier?.weight ?? suggestion?.weight;
+
+    current = {
+      index: state.index,
+      weight: weight !== undefined ? String(weight) : "",
+      reps: String(sameSet?.reps ?? plannedReps),
+    };
+  }
+
+  // Logging is optional: a blank or invalid entry is simply skipped.
+  function saveSet() {
+    if (!lift || !phase.sets || phase.move === undefined || !current) {
+      return;
+    }
+
+    const weight = Number(current.weight);
+    const reps = Number(current.reps);
+
+    if (
+      current.weight.trim() === "" ||
+      !Number.isFinite(weight) ||
+      weight <= 0 ||
+      weight > MAX_LOG_WEIGHT ||
+      !Number.isInteger(reps) ||
+      reps < 1 ||
+      reps > MAX_LOG_REPS
+    ) {
+      return;
+    }
+
+    setLog.logSet({
+      workoutId: workout.id,
+      week: workout.week,
+      move: phase.move,
+      set: phase.sets.n,
+      lift,
+      weight,
+      reps,
+    });
+  }
   const isLast = state.index === phases.length - 1;
   const timed = phase.duration !== undefined;
   const running = state.endAt !== null;
@@ -376,6 +459,7 @@ export default function GuidedWorkout({
           : `Next · ${next.title}`;
 
   function onPrimary() {
+    saveSet();
     if (isLast) finish();
     else if (timed) toggleClock();
     else forward();
@@ -615,6 +699,68 @@ export default function GuidedWorkout({
                 >
                   {phase.detail}
                 </p>
+              )}
+
+              {/* WEIGHT LOG (tracked strength lifts) */}
+              {lift && current && (
+                <div className="mt-5 rounded-2xl bg-[var(--brand-night-card)] p-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block">
+                      <span className="font-label text-[11px] uppercase tracking-widest text-[#AEB6BC]">
+                        {isPerDumbbell(lift) ? "lb per dumbbell" : "Weight (lb)"}
+                      </span>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        min={1}
+                        max={MAX_LOG_WEIGHT}
+                        value={current.weight}
+                        onChange={(event) =>
+                          setEntry({
+                            index: state.index,
+                            weight: event.target.value,
+                            reps: current?.reps ?? "",
+                          })
+                        }
+                        className="mt-1 block h-12 w-full rounded-xl border border-[#3A4248] bg-[var(--brand-night)] px-3 text-lg tabular-nums text-[#F4F5F3]"
+                      />
+                    </label>
+
+                    <label className="block">
+                      <span className="font-label text-[11px] uppercase tracking-widest text-[#AEB6BC]">
+                        Reps done
+                      </span>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        max={MAX_LOG_REPS}
+                        value={current.reps}
+                        onChange={(event) =>
+                          setEntry({
+                            index: state.index,
+                            weight: current?.weight ?? "",
+                            reps: event.target.value,
+                          })
+                        }
+                        className="mt-1 block h-12 w-full rounded-xl border border-[#3A4248] bg-[var(--brand-night)] px-3 text-lg tabular-nums text-[#F4F5F3]"
+                      />
+                    </label>
+                  </div>
+
+                  <p className="mt-3 text-xs leading-relaxed text-[#AEB6BC]">
+                    {suggestion
+                      ? `Suggested ${suggestion.weight} lb. ${suggestion.reason}.`
+                      : "Log your weight to get a suggestion next time."}{" "}
+                    Optional. Saved when you tap the button below.
+                  </p>
+
+                  {setLog.error && (
+                    <p role="alert" className="mt-2 text-xs text-[var(--brand-red-soft)]">
+                      {setLog.error}
+                    </p>
+                  )}
+                </div>
               )}
 
               {/* CHECKLIST (warm-up, cool-down) */}
