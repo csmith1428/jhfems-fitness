@@ -1,9 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import Embers from "@/components/Embers";
 import { useState } from "react";
 import { saveLevel, type Level } from "@/lib/level";
-import { STATIONS, saveProfile, useProfile, type Crew } from "@/lib/profile";
+import {
+  STATIONS,
+  WELCOMED_KEY,
+  saveProfile,
+  useProfile,
+  type Crew,
+} from "@/lib/profile";
 import { PROGRAM_START_DATE } from "@/lib/programWeek";
 import { useCurrentWeek } from "@/lib/useCurrentWeek";
 import { useToday } from "@/lib/useToday";
@@ -24,16 +31,6 @@ const GOALS: { label: string; level: Level }[] = [
   { label: "Get stronger", level: "standard" },
   { label: "Push my limits", level: "advanced" },
 ];
-
-// Fixed positions so the page draws the same on the server and phone.
-const EMBERS = [6, 14, 23, 31, 40, 47, 55, 62, 70, 77, 84, 91, 18, 66].map(
-  (left, i) => ({
-    left: `${left}%`,
-    size: 3 + (i % 3) * 2,
-    duration: `${5 + (i % 4) * 1.5}s`,
-    delay: `${i * 0.45}s`,
-  })
-);
 
 function prefersReducedMotion() {
   return (
@@ -84,6 +81,13 @@ export default function SetupPage() {
       acknowledgedAt: new Date().toISOString(),
     });
 
+    // They just met the patch, so skip the welcome screen this visit.
+    try {
+      window.sessionStorage.setItem(WELCOMED_KEY, "1");
+    } catch {
+      // Storage blocked; nothing to skip.
+    }
+
     setError(!(savedLevel && savedProfile));
     setStep("ready");
   }
@@ -102,29 +106,7 @@ export default function SetupPage() {
       {/* THE PATCH */}
       {(step === "patch" || step === "burning") && (
         <>
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle at 50% 44%, rgba(216,48,54,0.28), rgba(11,13,15,0) 60%)",
-            }}
-          />
-
-          {EMBERS.map((ember) => (
-            <span
-              key={ember.left}
-              aria-hidden="true"
-              className="ember"
-              style={{
-                left: ember.left,
-                width: ember.size,
-                height: ember.size,
-                animationDuration: ember.duration,
-                animationDelay: ember.delay,
-              }}
-            />
-          ))}
+          <Embers />
 
           <div className="relative flex min-h-dvh flex-col items-center justify-center gap-10 px-6">
             <button

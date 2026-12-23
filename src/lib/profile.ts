@@ -21,6 +21,9 @@ export type Profile = {
 
 export const PROFILE_KEY = "jhfems-profile";
 
+// Set once the welcome screen has shown in this visit (sessionStorage).
+export const WELCOMED_KEY = "jhfems-welcomed";
+
 // The department has no Station 5.
 export const STATIONS = [1, 2, 3, 4, 6, 7];
 
