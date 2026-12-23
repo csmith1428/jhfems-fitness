@@ -154,11 +154,9 @@ export default function HomePage() {
                   className={`h-2.5 flex-1 rounded ${
                     week === CURRENT_WEEK
                       ? "bg-[var(--brand-red)]"
-                      : week < CURRENT_WEEK
-                        ? "bg-[var(--brand-night)]"
-                        : recovery
-                          ? "bg-[var(--brand-slate)] opacity-55"
-                          : "bg-[#D5DAD6]"
+                      : recovery
+                        ? "bg-[#D5DAD6]"
+                        : "bg-[var(--brand-slate)]"
                   }`}
                 />
               );
@@ -166,7 +164,7 @@ export default function HomePage() {
           </div>
 
           <p className="mt-2 font-label text-[11px] text-[var(--brand-muted)]">
-            Slate bars are easy recovery weeks (4 and 8)
+            Red is this week. Light grey bars are easy recovery weeks (4 and 8).
           </p>
         </section>
 
