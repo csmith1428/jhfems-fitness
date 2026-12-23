@@ -111,7 +111,7 @@ export default function ProgramPage() {
                   isSelected
                     ? "bg-[var(--brand-red)] text-white shadow-[0_8px_18px_rgba(216,48,54,0.28)]"
                     : phase.recovery
-                      ? "bg-[var(--brand-slate)] text-white"
+                      ? "bg-[#E9ECEA] text-[var(--brand-muted)]"
                       : isFuture
                         ? "bg-white/60 text-[#6B7680]"
                         : "bg-white text-[var(--brand-ink)] shadow-[0_2px_8px_rgba(20,24,27,0.07)] hover:shadow-[0_4px_14px_rgba(20,24,27,0.12)]"
@@ -119,7 +119,7 @@ export default function ProgramPage() {
               >
                 <span
                   className={`font-label text-[10px] uppercase tracking-wide ${
-                    isSelected || phase.recovery
+                    isSelected
                       ? "text-white/85"
                       : "text-[var(--brand-muted)]"
                   }`}
