@@ -95,7 +95,7 @@ export default function WorkoutCompletion({
       {log.error && (
         <p
           role="alert"
-          className="rounded-xl border border-[var(--brand-red)] bg-[#FFF1F1] p-4 text-sm text-[#8F1D22]"
+          className="rounded-xl border border-[var(--brand-red)] bg-[#2A1416] p-4 text-sm text-[#FF9EA2]"
         >
           {log.error}
         </p>
@@ -144,7 +144,7 @@ export default function WorkoutCompletion({
       ) : null}
 
       {/* NOTES + COMPLETE */}
-      <div className="rounded-3xl bg-white p-6 shadow-[0_2px_10px_rgba(20,24,27,0.07)] sm:p-8">
+      <div className="rounded-3xl bg-[#161A1D] p-6 shadow-[0_2px_10px_rgba(20,24,27,0.07)] sm:p-8">
         <div className="mb-5 flex items-center justify-between gap-4">
           <h2 className="font-display text-3xl font-extrabold uppercase">
             Log this workout
@@ -171,7 +171,7 @@ export default function WorkoutCompletion({
           onChange={(event) => setNotes(event.target.value)}
           placeholder="Weights, reps, rounds, times, or observations..."
           rows={3}
-          className="w-full resize-y rounded-xl border border-[#D5DAD6] bg-[#F8F9F7] p-4 text-sm leading-relaxed placeholder:text-[#6B7680] focus:border-[var(--brand-red)] focus:outline-none focus:ring-1 focus:ring-[var(--brand-red)]"
+          className="w-full resize-y rounded-xl border border-[#2C343A] bg-[#0B0D0F] p-4 text-sm leading-relaxed placeholder:text-[#9AA3A9] focus:border-[var(--brand-red)] focus:outline-none focus:ring-1 focus:ring-[var(--brand-red)]"
         />
 
         {!log.lastSessionId && (
@@ -195,7 +195,7 @@ export default function WorkoutCompletion({
         )}
 
         {/* RECENT HISTORY */}
-        <div className="mt-7 border-t border-[#E3E6E2] pt-5">
+        <div className="mt-7 border-t border-[#2C343A] pt-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-display text-xl font-extrabold uppercase">
               Recent sessions
@@ -203,7 +203,7 @@ export default function WorkoutCompletion({
 
             <Link
               href="/progress"
-              className="text-sm font-semibold text-[var(--brand-red)] hover:underline"
+              className="text-sm font-semibold text-[#FF5A5F] hover:underline"
             >
               View all history →
             </Link>
@@ -214,7 +214,7 @@ export default function WorkoutCompletion({
               No sessions recorded for this workout yet.
             </p>
           ) : (
-            <div className="divide-y divide-[#E3E6E2]">
+            <div className="divide-y divide-[#2C343A]">
               {recentSessions.map((session) => (
                 <div
                   key={session.id}
@@ -239,7 +239,7 @@ export default function WorkoutCompletion({
 
                   <span
                     aria-label="Completed"
-                    className="shrink-0 text-[var(--brand-red)]"
+                    className="shrink-0 text-[#FF5A5F]"
                   >
                     ✓
                   </span>
@@ -249,7 +249,7 @@ export default function WorkoutCompletion({
           )}
         </div>
 
-        <p className="mt-6 border-t border-[#E3E6E2] pt-4 text-xs leading-relaxed text-[var(--brand-muted)]">
+        <p className="mt-6 border-t border-[#2C343A] pt-4 text-xs leading-relaxed text-[var(--brand-muted)]">
           Records are stored in this browser only. Clearing browser data
           may remove them.
         </p>

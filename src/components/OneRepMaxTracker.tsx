@@ -28,7 +28,7 @@ function formatDate(dateString: string) {
 }
 
 const inputClass =
-  "mt-1 block min-h-12 w-full rounded-xl border border-[var(--brand-border)] bg-white px-3 text-base tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-red)]";
+  "mt-1 block min-h-12 w-full rounded-xl border border-[var(--brand-border)] bg-[#161A1D] px-3 text-base tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-red)]";
 
 const labelClass =
   "font-label text-[11px] uppercase tracking-widest text-[var(--brand-muted)]";
@@ -102,7 +102,7 @@ export default function OneRepMaxTracker() {
 
   return (
     <section className="mt-8" aria-labelledby="one-rep-max-heading">
-      <div className="flex items-end justify-between gap-4 border-b-2 border-[var(--brand-ink)] pb-1.5">
+      <div className="flex items-end justify-between gap-4 border-b-2 border-[#2C343A] pb-1.5">
         <h2
           id="one-rep-max-heading"
           className="font-display text-2xl font-extrabold uppercase"
@@ -161,7 +161,7 @@ export default function OneRepMaxTracker() {
       </div>
 
       {/* ADD AN ENTRY */}
-      <div className="mt-4 rounded-2xl bg-white p-5 shadow-[0_2px_8px_rgba(20,24,27,0.07)]">
+      <div className="mt-4 rounded-2xl bg-[#161A1D] p-5 shadow-[0_2px_8px_rgba(20,24,27,0.07)]">
         <h3 className="text-base font-semibold">Log a hard set</h3>
 
         <p className="mt-1 text-sm leading-relaxed text-[var(--brand-muted)]">
@@ -212,7 +212,7 @@ export default function OneRepMaxTracker() {
               value={tested ? "1" : reps}
               disabled={tested}
               onChange={(event) => setReps(event.target.value)}
-              className={`${inputClass} disabled:bg-[#F1F3F2] disabled:text-[var(--brand-muted)]`}
+              className={`${inputClass} disabled:bg-[#22282C] disabled:text-[var(--brand-muted)]`}
             />
           </label>
         </div>
@@ -257,7 +257,7 @@ export default function OneRepMaxTracker() {
         </div>
 
         {(formError || error) && (
-          <p role="alert" className="mt-3 text-sm text-[var(--brand-red)]">
+          <p role="alert" className="mt-3 text-sm text-[#FF5A5F]">
             {formError || error}
           </p>
         )}
@@ -265,7 +265,7 @@ export default function OneRepMaxTracker() {
 
       {/* HISTORY */}
       {sorted.length > 0 && (
-        <div className="mt-4 divide-y divide-[#E3E6E2]">
+        <div className="mt-4 divide-y divide-[#2C343A]">
           {sorted.map((entry) => (
             <div
               key={entry.id}
@@ -289,7 +289,7 @@ export default function OneRepMaxTracker() {
                 type="button"
                 onClick={() => remove(entry.id)}
                 aria-label={`Delete ${liftLabel(entry.lift)} entry from ${formatDate(entry.recordedAt)}`}
-                className="min-h-10 shrink-0 rounded-xl px-3 text-xs font-semibold text-[var(--brand-muted)] hover:bg-[#EEF0EE]"
+                className="min-h-10 shrink-0 rounded-xl px-3 text-xs font-semibold text-[var(--brand-muted)] hover:bg-[#22282C]"
               >
                 Delete
               </button>

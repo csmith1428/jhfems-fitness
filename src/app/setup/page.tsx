@@ -1,162 +1,323 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
-import {
-  LEVELS,
-  levelInfo,
-  saveLevel,
-  useSavedLevel,
-  type Level,
-} from "@/lib/level";
+import { saveLevel, type Level } from "@/lib/level";
+import { STATIONS, saveProfile, useProfile, type Crew } from "@/lib/profile";
+import { PROGRAM_START_DATE, getCurrentWeek } from "@/lib/programWeek";
+import { workoutLibrary } from "@/data/workouts";
 
-const points = [
-  {
-    title: "12 weeks, 4 workouts a week.",
-    text: "Do them in any order that fits your shifts. Missed one? You can still go back and finish it.",
-    icon: (
-      <>
-        <rect x="4" y="5" width="16" height="15" rx="2" />
-        <path d="M4 10h16M9 3v4M15 3v4" />
-      </>
-    ),
-  },
-  {
-    title: "Tones drop? Hit Pause.",
-    text: "Your workout saves and waits for you.",
-    icon: <path d="M9 6v12M15 6v12" />,
-  },
-  {
-    title: "Your numbers are yours.",
-    text: "Weights, reps and how it felt are private to you. They stay on this phone.",
-    icon: (
-      <>
-        <rect x="5" y="11" width="14" height="9" rx="2" />
-        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-      </>
-    ),
-  },
+/*
+  First open. The patch burns away into four quick questions and a
+  short acknowledgment, one screen each. Tapping an answer moves on
+  right away.
+*/
+
+type Step = "patch" | "burning" | "name" | "crew" | "station" | "goal" | "ack" | "ready";
+
+const QUESTION_STEPS: Step[] = ["name", "crew", "station", "goal", "ack"];
+
+const GOALS: { label: string; level: Level }[] = [
+  { label: "Build a base", level: "beginner" },
+  { label: "Get stronger", level: "standard" },
+  { label: "Push my limits", level: "advanced" },
 ];
 
+// Fixed positions so the page draws the same on the server and phone.
+const EMBERS = [6, 14, 23, 31, 40, 47, 55, 62, 70, 77, 84, 91, 18, 66].map(
+  (left, i) => ({
+    left: `${left}%`,
+    size: 3 + (i % 3) * 2,
+    duration: `${5 + (i % 4) * 1.5}s`,
+    delay: `${i * 0.45}s`,
+  })
+);
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+const heading =
+  "font-display text-[46px] font-extrabold uppercase leading-[0.95]";
+const tile =
+  "flex min-h-[68px] w-full items-center justify-between rounded-2xl border-[1.5px] border-[#2C343A] bg-[#161A1D] px-5 text-left text-lg font-semibold text-[#F4F5F3] transition-colors hover:border-[var(--brand-red)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-red)]";
+const cta =
+  "flex h-[60px] w-full items-center justify-center rounded-2xl bg-[var(--brand-red)] font-display text-[22px] font-extrabold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[var(--brand-red-hover)] disabled:bg-[#3A2A2C] disabled:text-[#9AA3A9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-red)]";
+
 export default function SetupPage() {
-  const router = useRouter();
-  const saved = useSavedLevel();
-  const [picked, setPicked] = useState<Level | null>(null);
+  const saved = useProfile();
+  const existing = saved.status === "ready" ? saved.profile : null;
+
+  const [step, setStep] = useState<Step>("patch");
+  const [typedName, setTypedName] = useState<string | null>(null);
+  const [crew, setCrew] = useState<Crew | null>(null);
+  const [station, setStation] = useState<number | null>(null);
+  const [level, setLevel] = useState<Level>("standard");
+  const [ack, setAck] = useState(false);
   const [error, setError] = useState(false);
 
-  // Someone coming back to change their level sees their current one.
-  const level: Level =
-    picked ?? (saved.status === "ready" ? saved.level : null) ?? "beginner";
+  const name = typedName ?? existing?.name ?? "";
+  const at = QUESTION_STEPS.indexOf(step);
+  const greet = name.trim() || "Crew";
 
-  function start() {
-    if (saveLevel(level)) {
-      router.push("/");
-    } else {
-      setError(true);
+  function begin() {
+    if (step !== "patch") return;
+    if (prefersReducedMotion()) {
+      setStep("name");
+      return;
     }
+    setStep("burning");
+    window.setTimeout(() => setStep("name"), 1300);
   }
 
+  function finish() {
+    const savedLevel = saveLevel(level);
+    const savedProfile = saveProfile({
+      name: name.trim(),
+      crew: crew ?? "career",
+      station: station ?? 1,
+      acknowledgedAt: new Date().toISOString(),
+    });
+
+    setError(!(savedLevel && savedProfile));
+    setStep("ready");
+  }
+
+  const week = getCurrentWeek();
+  const [y, m, d] = PROGRAM_START_DATE.split("-").map(Number);
+  const startDate = new Date(y, m - 1, d);
+  const started = new Date() >= startDate;
+  const firstWorkout =
+    workoutLibrary.find((workout) => workout.week === (started ? week : 1)) ??
+    workoutLibrary[0];
+
   return (
-    <main className="min-h-dvh bg-[var(--brand-canvas)] text-[var(--brand-ink)]">
-      <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pt-7">
-        <div className="flex-1">
-          <div>
-            <p className="font-label text-[12px] uppercase tracking-widest text-[#C2272D]">
-              Welcome
+    <main className="relative min-h-dvh overflow-hidden bg-[#0B0D0F] text-[#F4F5F3]">
+      {/* THE PATCH */}
+      {(step === "patch" || step === "burning") && (
+        <>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 44%, rgba(216,48,54,0.28), rgba(11,13,15,0) 60%)",
+            }}
+          />
+
+          {EMBERS.map((ember) => (
+            <span
+              key={ember.left}
+              aria-hidden="true"
+              className="ember"
+              style={{
+                left: ember.left,
+                width: ember.size,
+                height: ember.size,
+                animationDuration: ember.duration,
+                animationDelay: ember.delay,
+              }}
+            />
+          ))}
+
+          <div className="relative flex min-h-dvh flex-col items-center justify-center gap-10 px-6">
+            <button
+              type="button"
+              onClick={begin}
+              aria-label="Tap the patch to begin"
+              className={`${step === "burning" ? "patch-burn" : "patch-breathe"} rounded-full focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[var(--brand-red)]`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/patch.png"
+                alt="Jackson Hole Fire/EMS patch"
+                width={300}
+                height={231}
+                className="h-auto w-[300px] max-w-[80vw]"
+              />
+            </button>
+
+            <p className="font-label text-xs tracking-[0.24em] text-[#9AA3A9]">
+              TAP THE PATCH
             </p>
-            <h1 className="mt-1 font-display text-5xl font-extrabold uppercase leading-[0.95]">
-              JHFEMS Fitness
-            </h1>
+          </div>
+        </>
+      )}
+
+      {/* QUESTIONS */}
+      {at >= 0 && (
+        <div className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-8 pt-14">
+          <div className="flex gap-1.5" aria-label={`Step ${at + 1} of ${QUESTION_STEPS.length}`}>
+            {QUESTION_STEPS.map((item, i) => (
+              <span
+                key={item}
+                className={`h-1 flex-1 rounded-full ${i <= at ? "bg-[var(--brand-red)]" : "bg-[#2C343A]"}`}
+              />
+            ))}
           </div>
 
-          <ul className="mt-6 space-y-4">
-            {points.map((point) => (
-              <li key={point.title} className="flex items-start gap-3">
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#D83036"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                  className="mt-0.5 shrink-0"
-                >
-                  {point.icon}
-                </svg>
+          {step === "name" && (
+            <form
+              key="name"
+              className="screen-enter mt-12 flex flex-1 flex-col"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (name.trim()) setStep("crew");
+              }}
+            >
+              <h1 className={heading}>What does your crew call you?</h1>
 
-                <p className="text-[15px] leading-snug">
-                  <b>{point.title}</b> {point.text}
-                </p>
-              </li>
-            ))}
-          </ul>
+              <label htmlFor="name" className="mt-8 font-label text-[11px] tracking-[0.2em] text-[#9AA3A9]">
+                NAME
+              </label>
+              <input
+                id="name"
+                autoFocus
+                autoComplete="given-name"
+                value={name}
+                onChange={(event) => setTypedName(event.target.value)}
+                placeholder="First name or nickname"
+                className="mt-2 h-[60px] rounded-2xl border-[1.5px] border-[#2C343A] bg-[#161A1D] px-4 text-xl font-semibold text-[#F4F5F3] placeholder:text-[#7F8A92] focus:border-[var(--brand-red)] focus:outline-none"
+              />
 
-          <fieldset className="mt-9 space-y-2.5">
-            <legend className="mb-2 font-display text-2xl font-extrabold uppercase">
-              Pick your starting level
-            </legend>
+              <div className="flex-1" />
+              <button type="submit" className={cta} disabled={!name.trim()}>
+                Next
+              </button>
+            </form>
+          )}
 
-            {LEVELS.map((option) => {
-              const selected = level === option;
-
-              return (
-                <label
+          {step === "crew" && (
+            <div key="crew" className="screen-enter mt-12 flex flex-col gap-3">
+              <h1 className={`${heading} mb-5`}>{greet}, career or volunteer?</h1>
+              {(["career", "volunteer"] as Crew[]).map((option) => (
+                <button
                   key={option}
-                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 bg-white px-4 py-3.5 ${
-                    selected
-                      ? "border-[var(--brand-ink)]"
-                      : "border-[#E3E6E2]"
-                  }`}
+                  type="button"
+                  className={tile}
+                  onClick={() => {
+                    setCrew(option);
+                    setStep("station");
+                  }}
                 >
-                  <input
-                    type="radio"
-                    name="level"
-                    value={option}
-                    checked={selected}
-                    onChange={() => setPicked(option)}
-                    className="ml-0.5 mt-0.5 h-5 w-5 shrink-0 accent-[#D83036]"
-                  />
+                  {option === "career" ? "Career" : "Volunteer"}
+                  <span aria-hidden="true" className="text-[#FF5A5F]">→</span>
+                </button>
+              ))}
+            </div>
+          )}
 
-                  <span>
-                    <span className="block text-base font-bold">
-                      {levelInfo[option].label}
-                    </span>
-                    <span className="block text-sm leading-snug text-[var(--brand-muted)]">
-                      {levelInfo[option].guide}
-                    </span>
+          {step === "station" && (
+            <div key="station" className="screen-enter mt-12">
+              <h1 className={`${heading} mb-7`}>
+                {crew === "volunteer" ? "Your home station" : "Your station"}
+              </h1>
+              <div className="grid grid-cols-3 gap-3">
+                {STATIONS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-label={`Station ${option}`}
+                    onClick={() => {
+                      setStation(option);
+                      setStep("goal");
+                    }}
+                    className="h-24 rounded-2xl border-[1.5px] border-[#2C343A] bg-[#161A1D] font-display text-[44px] font-extrabold transition-colors hover:border-[var(--brand-red)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-red)]"
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === "goal" && (
+            <div key="goal" className="screen-enter mt-12 flex flex-col gap-3">
+              <h1 className={`${heading} mb-5`}>What are you here for?</h1>
+              {GOALS.map((goal) => (
+                <button
+                  key={goal.level}
+                  type="button"
+                  className={tile}
+                  onClick={() => {
+                    setLevel(goal.level);
+                    setStep("ack");
+                  }}
+                >
+                  {goal.label}
+                  <span className="font-label text-[11px] uppercase tracking-[0.16em] text-[#9AA3A9]">
+                    {goal.level}
                   </span>
-                </label>
-              );
-            })}
+                </button>
+              ))}
+            </div>
+          )}
 
-            <p className="text-[13px] text-[var(--brand-muted)]">
-              Not sure? Start with Beginner. You can change it any time.
-            </p>
-          </fieldset>
+          {step === "ack" && (
+            <div key="ack" className="screen-enter mt-12 flex flex-1 flex-col">
+              <h1 className={`${heading} mb-6`}>Before you start</h1>
+              <ul className="space-y-3 text-[17px] leading-snug">
+                <li>Training is voluntary.</li>
+                <li>Stop if something hurts. Tell your officer.</li>
+                <li>Follow department medical clearance.</li>
+              </ul>
+
+              <label className="mt-7 flex min-h-14 cursor-pointer items-center gap-3.5 rounded-2xl border-[1.5px] border-[#2C343A] bg-[#161A1D] px-4 font-semibold">
+                <input
+                  type="checkbox"
+                  checked={ack}
+                  onChange={(event) => setAck(event.target.checked)}
+                  className="h-[22px] w-[22px] accent-[var(--brand-red)]"
+                />
+                I understand
+              </label>
+
+              <div className="flex-1" />
+              <button type="button" className={cta} disabled={!ack} onClick={finish}>
+                I&apos;m in
+              </button>
+            </div>
+          )}
         </div>
+      )}
 
-        {error && (
-          <p role="alert" className="mt-4 text-sm text-[#B9252B]">
-            Your level couldn&apos;t be saved in this browser. You can
-            still use the app and pick a level on each workout.
+      {/* READY */}
+      {step === "ready" && (
+        <div className="screen-enter mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-8 pt-16">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/patch.png" alt="" width={120} height={92} className="mx-auto mt-8 h-auto w-[120px]" />
+
+          <p className="mt-8 text-center font-label text-xs uppercase tracking-[0.22em] text-[#FF5A5F]">
+            Station {station ?? 1} · {level}
           </p>
-        )}
+          <h1 className="mt-2 text-center font-display text-[56px] font-extrabold uppercase leading-[0.92]">
+            Let&apos;s go, {greet}
+          </h1>
+          <p className="mt-3.5 text-center text-[17px] text-[#C9CFD3]">
+            {started ? `Week ${week} is live` : `Week 1 starts ${startDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}`}
+          </p>
 
-        {/* Stays at the bottom of the screen so it's never hidden */}
-        <div className="sticky bottom-0 -mx-5 mt-6 border-t border-[#E3E6E2] bg-[var(--brand-canvas)] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
-          <button
-            type="button"
-            onClick={error ? () => router.push("/") : start}
-            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--brand-red)] text-[17px] font-bold text-white transition-colors hover:bg-[var(--brand-red-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-red)]"
+          {error && (
+            <p role="alert" className="mt-5 rounded-xl border border-[var(--brand-red)] p-3 text-sm">
+              This browser wouldn&apos;t save your answers. You can still train.
+            </p>
+          )}
+
+          <div className="flex-1" />
+          <Link href={`/workouts/${firstWorkout.id}`} className={cta}>
+            {started ? "Start training" : "Preview workout 1"}
+          </Link>
+          <Link
+            href="/"
+            className="mt-3 flex min-h-11 items-center justify-center font-label text-xs tracking-[0.14em] text-[#9AA3A9]"
           >
-            {error ? "Continue anyway" : "Start Week 1"}
-            <span aria-hidden="true">→</span>
-          </button>
+            GO TO HOME
+          </Link>
         </div>
-      </div>
+      )}
     </main>
   );
 }
