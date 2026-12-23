@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import AppHeader from "@/components/AppHeader";
+import OneRepMaxTracker from "@/components/OneRepMaxTracker";
 import { workoutLibrary } from "@/data/workouts";
 import { useStoredString } from "@/lib/useStoredString";
 import { HISTORY_KEY, parseHistory } from "@/lib/workoutHistory";
@@ -224,9 +225,11 @@ export default function ProgressPage() {
           </>
         )}
 
+        <OneRepMaxTracker />
+
         <footer className="mt-12 border-t border-[#E3E6E2] pt-5">
           <p className="max-w-xl text-xs leading-relaxed text-[var(--brand-muted)]">
-            Development preview: workout history is stored in this
+            Development preview: workout history and 1RM entries are stored in this
             browser only. It does not sync between devices, and
             clearing browser data may remove it. Avoid entering
             sensitive personal information.
