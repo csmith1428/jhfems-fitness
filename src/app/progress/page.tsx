@@ -4,6 +4,8 @@ import Link from "next/link";
 import AppHeader from "@/components/AppHeader";
 import OneRepMaxTracker from "@/components/OneRepMaxTracker";
 import { LEAGUES, useProgramStats } from "@/lib/programStats";
+import { signOut } from "@/lib/account";
+import { accountsEnabled } from "@/lib/supabase";
 import { workoutLibrary } from "@/data/workouts";
 import { useStoredString } from "@/lib/useStoredString";
 import { HISTORY_KEY, parseHistory } from "@/lib/workoutHistory";
@@ -249,12 +251,22 @@ export default function ProgressPage() {
         <OneRepMaxTracker />
 
         <footer className="mt-12 border-t border-[#2C343A] pt-5">
-          <p className="max-w-xl text-xs leading-relaxed text-[var(--brand-muted)]">
-            Development preview: workout history and 1RM entries are stored in this
-            browser only. It does not sync between devices, and
-            clearing browser data may remove it. Avoid entering
-            sensitive personal information.
-          </p>
+          {accountsEnabled ? (
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="flex min-h-11 items-center font-label text-xs tracking-[0.14em] text-[#9AA3A9] hover:text-[#F4F5F3]"
+            >
+              SIGN OUT OF THIS PHONE
+            </button>
+          ) : (
+            <p className="max-w-xl text-xs leading-relaxed text-[var(--brand-muted)]">
+              Development preview: workout history and 1RM entries are stored in this
+              browser only. It does not sync between devices, and
+              clearing browser data may remove it. Avoid entering
+              sensitive personal information.
+            </p>
+          )}
         </footer>
       </div>
     </main>

@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Embers from "@/components/Embers";
 import { WELCOMED_KEY, useProfile } from "@/lib/profile";
 import { useToday } from "@/lib/useToday";
+import { welcomeLine } from "@/lib/welcomeLines";
 
 /*
   The welcome screen a member sees each time they open the app: the
@@ -15,17 +16,6 @@ import { useToday } from "@/lib/useToday";
 const AUTO_START_MS = 1800;
 const BURN_MS = 1500;
 
-// A different line each day.
-const LINES = [
-  "Let's get after it.",
-  "Time to go to work.",
-  "Earn it today.",
-  "Stronger every shift.",
-  "Your crew is counting on you.",
-  "Show up. Put in the work.",
-  "No easy days on the line.",
-];
-
 function noSubscribe() {
   return () => {};
 }
@@ -36,13 +26,6 @@ function readSeen() {
   } catch {
     return "blocked"; // storage blocked: skip the splash
   }
-}
-
-function lineFor(today: string | null) {
-  if (!today) return LINES[0];
-  const [y, m, d] = today.split("-").map(Number);
-  const dayNumber = Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
-  return LINES.at(dayNumber % LINES.length) ?? LINES[0];
 }
 
 export default function WelcomeSplash() {
@@ -115,7 +98,7 @@ export default function WelcomeSplash() {
             {name}
           </span>
           <span className="mt-3 block text-lg text-[#C9CFD3]">
-            {lineFor(today)}
+            {welcomeLine(today)}
           </span>
         </span>
       </button>
