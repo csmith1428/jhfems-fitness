@@ -504,7 +504,7 @@ export default function GuidedWorkout({
                 href="/"
                 className="flex h-14 items-center justify-center rounded-2xl bg-[#F4F5F3] text-base font-bold text-[var(--brand-night)]"
               >
-                Back to Today
+                Back to Home
               </Link>
 
               <Link
@@ -540,8 +540,7 @@ export default function GuidedWorkout({
               </h2>
 
               <p className="mt-4 text-base leading-snug text-[#C9CFD3]">
-                Everything&apos;s saved. Pick up right where you stopped,
-                today or any day this week.
+                Everything&apos;s saved. Pick up where you left off any day this week.
               </p>
 
               <div className="mt-6 rounded-2xl bg-[var(--brand-night-card)] p-4">

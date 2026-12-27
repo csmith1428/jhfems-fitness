@@ -133,37 +133,6 @@ export default function HomePage() {
           </Link>
         </section>
 
-        {/* THIS WEEK, ANY ORDER */}
-        <section className="mt-7">
-          <p className="mb-2 font-label text-[10px] tracking-[0.16em] text-[#9AA3A9]">
-            THIS WEEK · ANY ORDER
-          </p>
-          <div className="border-t border-[#1F2529]">
-            {thisWeek.map((workout) => {
-              const isDone = completed.has(workout.id);
-              const isNext = workout.id === next?.id;
-
-              return (
-                <Link
-                  key={workout.id}
-                  href={`/workouts/${workout.id}`}
-                  className="flex min-h-[52px] items-center justify-between border-b border-[#1F2529] font-semibold"
-                >
-                  <span className={isDone ? "text-[#7F8A92] line-through" : ""}>
-                    {workout.title}
-                  </span>
-                  {isNext ? (
-                    <span className="font-label text-[10px] tracking-[0.14em] text-[#FF5A5F]">NEXT</span>
-                  ) : isDone ? (
-                    <span className="text-[#9AA3A9]" aria-label="Done">✓</span>
-                  ) : (
-                    <span className="text-[#9AA3A9]" aria-hidden="true">→</span>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
-        </section>
       </div>
     </main>
   );

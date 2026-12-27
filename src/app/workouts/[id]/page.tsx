@@ -124,7 +124,7 @@ export default function WorkoutPage({
     <Suspense
       fallback={
         <main className="min-h-screen bg-[#0B0D0F] p-10 text-[#F4F5F3]">
-          Loading workout...
+          Loading…
         </main>
       }
     >

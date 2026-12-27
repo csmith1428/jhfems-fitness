@@ -85,7 +85,7 @@ export default function WorkoutCompletion({
   if (!log.loaded) {
     return (
       <section className="rounded-3xl bg-[var(--brand-night)] p-6 text-white">
-        Loading workout history...
+        Loading…
       </section>
     );
   }
@@ -169,7 +169,7 @@ export default function WorkoutCompletion({
           id="workout-notes"
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
-          placeholder="Weights, reps, rounds, times, or observations..."
+          placeholder="Weights, times, how it went…"
           rows={3}
           className="w-full resize-y rounded-xl border border-[#2C343A] bg-[#0B0D0F] p-4 text-sm leading-relaxed placeholder:text-[#9AA3A9] focus:border-[var(--brand-red)] focus:outline-none focus:ring-1 focus:ring-[var(--brand-red)]"
         />
@@ -187,10 +187,6 @@ export default function WorkoutCompletion({
               </span>
               Mark workout complete
             </button>
-
-            <p className="mt-3 text-center text-xs text-[var(--brand-muted)]">
-              Saves your workout and any notes entered above.
-            </p>
           </>
         )}
 
@@ -248,11 +244,6 @@ export default function WorkoutCompletion({
             </div>
           )}
         </div>
-
-        <p className="mt-6 border-t border-[#2C343A] pt-4 text-xs leading-relaxed text-[var(--brand-muted)]">
-          Records are stored in this browser only. Clearing browser data
-          may remove them.
-        </p>
       </div>
     </section>
   );
