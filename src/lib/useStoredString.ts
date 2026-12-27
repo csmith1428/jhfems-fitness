@@ -62,4 +62,19 @@ export function writeStoredString(key: string, value: string | null) {
   }
 
   listeners.forEach((notify) => notify());
+  writeWatchers.forEach((watch) => watch(key));
+}
+
+/*
+  Lets other code hear about every write (the account sync uses this
+  to copy saved data up to the member's account). Returns a function
+  that stops listening.
+*/
+const writeWatchers = new Set<(key: string) => void>();
+
+export function onStoredWrite(watch: (key: string) => void) {
+  writeWatchers.add(watch);
+  return () => {
+    writeWatchers.delete(watch);
+  };
 }

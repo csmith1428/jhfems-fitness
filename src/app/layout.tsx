@@ -11,6 +11,7 @@ import "./brand.css";
 
 import BottomNav from "@/components/BottomNav";
 import ProgramBar from "@/components/ProgramBar";
+import AuthGate from "@/components/AuthGate";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -54,9 +55,11 @@ export default function RootLayout({
       className={`${geistSans.variable} ${barlow.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
-        <ProgramBar />
-        {children}
-        <BottomNav />
+        <AuthGate>
+          <ProgramBar />
+          {children}
+          <BottomNav />
+        </AuthGate>
       </body>
     </html>
   );

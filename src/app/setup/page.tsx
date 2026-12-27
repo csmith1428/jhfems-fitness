@@ -13,6 +13,7 @@ import {
 } from "@/lib/profile";
 import { PROGRAM_START_DATE } from "@/lib/programWeek";
 import { useCurrentWeek } from "@/lib/useCurrentWeek";
+import { accountsEnabled } from "@/lib/supabase";
 import { useToday } from "@/lib/useToday";
 import { workoutLibrary } from "@/data/workouts";
 
@@ -50,7 +51,8 @@ export default function SetupPage() {
   const saved = useProfile();
   const existing = saved.status === "ready" ? saved.profile : null;
 
-  const [step, setStep] = useState<Step>("patch");
+  // With accounts on, the patch already burned away at sign-in.
+  const [step, setStep] = useState<Step>(accountsEnabled ? "name" : "patch");
   const [typedName, setTypedName] = useState<string | null>(null);
   const [crew, setCrew] = useState<Crew | null>(null);
   const [station, setStation] = useState<number | null>(null);

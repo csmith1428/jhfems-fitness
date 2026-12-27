@@ -60,3 +60,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .splash-exit { animation: none; opacity: 0; }
 }
+
+/* Wrong PIN */
+.pin-shake { animation: pin-shake 0.4s ease-in-out; }
+@keyframes pin-shake {
+  20%, 60% { transform: translateX(-10px); }
+  40%, 80% { transform: translateX(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-shake { animation: none; }
+}
