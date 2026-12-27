@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import AppHeader from "@/components/AppHeader";
-import FirstRunGate from "@/components/FirstRunGate";
 import WelcomeSplash from "@/components/WelcomeSplash";
 import { workoutLibrary } from "@/data/workouts";
 import { useProfile } from "@/lib/profile";
@@ -64,7 +63,6 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-[var(--brand-canvas)] pb-28 text-[var(--brand-ink)] md:pb-10">
       <div className={`mx-auto max-w-2xl px-5 pt-4 sm:px-8 ${ready ? "" : "invisible"}`}>
-        <FirstRunGate />
         <WelcomeSplash />
         <AppHeader active="home" />
 

@@ -10,4 +10,7 @@ export async function signOut() {
   stopSyncAndClear();
   clearPin();
   await supabase?.auth.signOut();
+
+  // Start fresh from the front door, whatever screen they were on.
+  window.location.replace("/");
 }
