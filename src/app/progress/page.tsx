@@ -5,6 +5,7 @@ import AppHeader from "@/components/AppHeader";
 import OneRepMaxTracker from "@/components/OneRepMaxTracker";
 import { LEAGUES, useProgramStats } from "@/lib/programStats";
 import { signOut } from "@/lib/account";
+import { useProfile } from "@/lib/profile";
 import { accountsEnabled } from "@/lib/supabase";
 import { workoutLibrary } from "@/data/workouts";
 import { useStoredString } from "@/lib/useStoredString";
@@ -47,6 +48,8 @@ function formatDate(dateString: string) {
 
 export default function ProgressPage() {
   const stats = useProgramStats();
+  const savedProfile = useProfile();
+  const profile = savedProfile.status === "ready" ? savedProfile.profile : null;
   const stored = useStoredString(HISTORY_KEY);
   const loaded = stored.status !== "loading";
   const history =
@@ -74,6 +77,15 @@ export default function ProgressPage() {
           <h1 className="mt-1 font-display text-5xl font-extrabold uppercase leading-none">
             My progress
           </h1>
+
+          <Link
+            href="/profile"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2C343A] px-4 text-sm font-semibold text-[#C9CFD3] hover:border-[#4A545B] hover:text-[#F4F5F3]"
+          >
+            {profile?.name ?? "Your profile"}
+            {profile ? ` · Station ${profile.station}` : ""}
+            <span className="font-label text-[10px] tracking-[0.14em] text-[#FF5A5F]">EDIT</span>
+          </Link>
         </section>
 
         {/* LEAGUE THIS MONTH */}
