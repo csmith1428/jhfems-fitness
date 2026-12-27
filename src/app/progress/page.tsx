@@ -115,7 +115,7 @@ export default function ProgressPage() {
             role="status"
             className="mt-6 rounded-2xl bg-[#161A1D] p-8 text-sm text-[var(--brand-muted)]"
           >
-            Loading your training history...
+            Loading…
           </section>
         ) : loadError ? (
           <section
@@ -123,13 +123,11 @@ export default function ProgressPage() {
             className="mt-6 rounded-2xl border border-[var(--brand-red)] bg-[#161A1D] p-8"
           >
             <h2 className="font-display text-2xl font-extrabold uppercase">
-              Unable to load workout history
+              Couldn&apos;t load your workouts
             </h2>
 
             <p className="mt-2 text-sm text-[var(--brand-muted)]">
-              Your stored records have not been changed.
-              Please check your browser storage before
-              recording another workout.
+              Nothing was changed. Close the app and open it again.
             </p>
           </section>
         ) : (
@@ -146,7 +144,7 @@ export default function ProgressPage() {
                 </p>
 
                 <p className="mt-2 text-xs text-[#C9CFD3]">
-                  Completed sessions
+                  Finished
                 </p>
               </div>
 
@@ -180,12 +178,11 @@ export default function ProgressPage() {
               {sortedSessions.length === 0 ? (
                 <div className="py-10 text-center">
                   <h3 className="font-display text-2xl font-extrabold uppercase">
-                    No workouts recorded yet
+                    No workouts yet
                   </h3>
 
                   <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[var(--brand-muted)]">
-                    Finish a workout to start building your
-                    history.
+                    Finish one and it shows up here.
                   </p>
 
                   <Link

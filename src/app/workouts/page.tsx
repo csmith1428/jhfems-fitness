@@ -113,16 +113,11 @@ function WorkoutsList() {
           <h1 className="mt-1 font-display text-5xl font-extrabold uppercase leading-none">
             Your workouts
           </h1>
-
-          <p className="mt-2 text-sm text-[var(--brand-muted)]">
-            Pick a session and train at your level.
-          </p>
         </section>
 
         {historyError && (
           <p role="alert" className="mb-5 text-sm text-[#FF5A5F]">
-            Saved progress could not be loaded.
-            Your records have not been changed.
+            Couldn&apos;t load your workouts. Nothing was changed.
           </p>
         )}
 
@@ -179,7 +174,7 @@ function WorkoutsList() {
           href="/program"
           className="mt-8 inline-flex min-h-11 items-center text-sm font-semibold text-[#FF5A5F] hover:underline"
         >
-          Explore the 12-week program →
+          See all 12 weeks →
         </Link>
       </div>
     </main>

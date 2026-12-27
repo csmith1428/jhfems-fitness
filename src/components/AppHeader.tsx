@@ -6,7 +6,7 @@ const links: { label: string; href: string; tab: Tab }[] = [
   { label: "Home", href: "/", tab: "home" },
   { label: "Workouts", href: "/workouts", tab: "workouts" },
   { label: "12-Week Program", href: "/program", tab: "program" },
-  { label: "My Progress", href: "/progress", tab: "progress" },
+  { label: "Progress", href: "/progress", tab: "progress" },
 ];
 
 export default function AppHeader({ active }: { active: Tab }) {
