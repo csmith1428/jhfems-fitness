@@ -289,7 +289,7 @@ export default function SetupPage() {
 
           {error && (
             <p role="alert" className="mt-5 rounded-xl border border-[var(--brand-red)] p-3 text-sm">
-              This browser wouldn&apos;t save your answers. You can still train.
+              Couldn&apos;t save your answers. You can still train.
             </p>
           )}
 

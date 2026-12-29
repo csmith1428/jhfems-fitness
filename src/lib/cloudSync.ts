@@ -27,7 +27,16 @@ export const SYNC_KEYS = [
 
 const TABLE = "user_data";
 
+// Whose data is on this phone right now. Guards shared phones: if a
+// different person signs in, the last person's data is cleared first
+// instead of being merged into the new account.
+const OWNER_KEY = "jhfems-data-owner";
+
 let userId: string | null = null;
+// True when the first pull after sign-in failed (bad signal). Nothing
+// is sent up until a pull works, so an empty phone can never overwrite
+// what's in the account.
+let needsPull = false;
 const timers = new Map<string, number>();
 const unsent = new Set<string>();
 
@@ -42,18 +51,24 @@ function readLocal(key: string) {
 async function push(key: string) {
   if (!supabase || !userId) return;
 
-  const value = readLocal(key);
-  const owner = userId;
+  if (needsPull) {
+    unsent.add(key);
+    return;
+  }
 
-  const { error } =
-    value === null
-      ? await supabase.from(TABLE).delete().eq("user_id", owner).eq("key", key)
-      : await supabase.from(TABLE).upsert({
-          user_id: owner,
-          key,
-          value,
-          updated_at: new Date().toISOString(),
-        });
+  // Never delete from the account because the phone is empty.
+  const value = readLocal(key);
+  if (value === null) {
+    unsent.delete(key);
+    return;
+  }
+
+  const { error } = await supabase.from(TABLE).upsert({
+    user_id: userId,
+    key,
+    value,
+    updated_at: new Date().toISOString(),
+  });
 
   if (error) unsent.add(key);
   else unsent.delete(key);
@@ -71,6 +86,10 @@ function schedule(key: string) {
 }
 
 function retryUnsent() {
+  if (needsPull && userId) {
+    void syncDown(userId);
+    return;
+  }
   [...unsent].forEach((key) => void push(key));
 }
 
@@ -133,8 +152,19 @@ export function mergeValue(
   phone, and retries saving later).
 */
 export async function syncDown(id: string) {
-  userId = id;
   if (!supabase) return false;
+
+  // A different person's data is still on this phone (their sign-in
+  // expired instead of them signing out): clear it before merging.
+  const owner = readLocal(OWNER_KEY);
+  if (owner && owner !== id) clearLocal();
+  try {
+    window.localStorage.setItem(OWNER_KEY, id);
+  } catch {
+    // Storage blocked; nothing to guard.
+  }
+
+  userId = id;
 
   const { data, error } = await supabase
     .from(TABLE)
@@ -142,9 +172,10 @@ export async function syncDown(id: string) {
     .eq("user_id", id);
 
   if (error) {
-    SYNC_KEYS.forEach((key) => unsent.add(key));
+    needsPull = true;
     return false;
   }
+  needsPull = false;
 
   const rows = (data ?? []) as { key: string; value: string }[];
   const cloud = new Map<string, string>(
@@ -174,10 +205,22 @@ export async function syncDown(id: string) {
 // next person to sign in on a shared device starts clean.
 export function stopSyncAndClear() {
   userId = null;
+  needsPull = false;
   timers.forEach((timer) => window.clearTimeout(timer));
   timers.clear();
   unsent.clear();
+  clearLocal();
+  try {
+    window.localStorage.removeItem(OWNER_KEY);
+  } catch {
+    // Storage blocked; nothing to clear.
+  }
+}
 
+// Wipes the synced data off this phone without sending anything up.
+function clearLocal() {
+  const was = userId;
+  userId = null;
   SYNC_KEYS.forEach((key) => {
     try {
       writeStoredString(key, null);
@@ -185,4 +228,5 @@ export function stopSyncAndClear() {
       // Storage blocked; nothing to clear.
     }
   });
+  userId = was;
 }
