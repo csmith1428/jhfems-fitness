@@ -109,7 +109,7 @@ export default function HomePage() {
 
         {historyError && (
           <p role="alert" className="mt-4 rounded-xl border border-[var(--brand-red)] p-3 text-sm">
-            Your workout history couldn&apos;t be loaded. Nothing was changed.
+            Couldn&apos;t load your workouts. Nothing was changed.
           </p>
         )}
 

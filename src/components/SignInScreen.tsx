@@ -24,7 +24,7 @@ function friendly(message: string) {
     return "Too many tries. Wait a minute, then try again.";
   }
   if (/expired|invalid|token/i.test(message)) {
-    return "That code didn't work. Check it, or send a new one.";
+    return "That code didn't work. Check it, or go back and send a new one.";
   }
   return "Something went wrong. Check your signal and try again.";
 }
