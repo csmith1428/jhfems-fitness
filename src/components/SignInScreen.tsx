@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Embers from "@/components/Embers";
 import { supabase } from "@/lib/supabase";
 
 /*
   Signing in, with no password: tap the patch, enter your email, then
-  tap the link in the email or type the code from it. Works the same
-  for a brand-new member and someone on a new phone.
+  type the 6-digit code from the email. Works the same for a brand-new
+  member and someone on a new phone.
+
+  Code only, no link: work email systems often "pre-click" links to
+  scan them, which used up the one-time pass before the member saw it.
 */
 
 type Step = "patch" | "burning" | "email" | "sent";
@@ -19,12 +22,14 @@ const cta =
   "flex h-[60px] w-full items-center justify-center rounded-2xl bg-[var(--brand-red)] font-display text-[22px] font-extrabold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[var(--brand-red-hover)] disabled:bg-[#3A2A2C] disabled:text-[#9AA3A9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-red)]";
 const label = "font-label text-[11px] tracking-[0.2em] text-[#9AA3A9]";
 
+const RESEND_SECONDS = 60;
+
 function friendly(message: string) {
   if (/rate|too many|seconds/i.test(message)) {
-    return "Too many tries. Wait a minute, then try again.";
+    return "Wait a minute before asking for another code.";
   }
   if (/expired|invalid|token/i.test(message)) {
-    return "That code didn't work. Check it, or go back and send a new one.";
+    return "That code didn't work. Use the newest code, or send a new one below.";
   }
   return "Something went wrong. Check your signal and try again.";
 }
@@ -35,6 +40,20 @@ export default function SignInScreen() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [sentAt, setSentAt] = useState(0);
+  const [now, setNow] = useState(0);
+  const [resent, setResent] = useState(false);
+
+  // Ticks once a second while the "Send a new code" countdown runs.
+  useEffect(() => {
+    if (!sentAt) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [sentAt]);
+
+  const waitLeft = sentAt
+    ? Math.max(0, RESEND_SECONDS - Math.floor(((now || sentAt) - sentAt) / 1000))
+    : 0;
 
   const validEmail = /^\S+@\S+\.\S+$/.test(email.trim());
 
@@ -62,8 +81,15 @@ export default function SignInScreen() {
     });
 
     setBusy(false);
-    if (sendError) setError(friendly(sendError.message));
-    else setStep("sent");
+    if (sendError) {
+      setError(friendly(sendError.message));
+      return;
+    }
+    setResent(step === "sent");
+    setCode("");
+    setSentAt(Date.now());
+    setNow(Date.now());
+    setStep("sent");
   }
 
   async function verifyCode() {
@@ -117,7 +143,7 @@ export default function SignInScreen() {
           }}
         >
           <h1 className={heading}>Sign in</h1>
-          <p className="mt-3 text-[17px] text-[#C9CFD3]">No password. We&apos;ll email you a link.</p>
+          <p className="mt-3 text-[17px] text-[#C9CFD3]">No password. We&apos;ll email you a 6-digit code.</p>
 
           <label htmlFor="email" className={`mt-8 ${label}`}>EMAIL</label>
           <input
@@ -136,7 +162,7 @@ export default function SignInScreen() {
 
           <div className="flex-1" />
           <button type="submit" className={cta} disabled={!validEmail || busy}>
-            {busy ? "Sending…" : "Email me a link"}
+            {busy ? "Sending…" : "Email me a code"}
           </button>
         </form>
       )}
@@ -152,7 +178,7 @@ export default function SignInScreen() {
           <h1 className={heading}>Check your email</h1>
           <p className="mt-3 text-[17px] text-[#C9CFD3]">
             Sent to <span className="font-semibold text-[#F4F5F3]">{email.trim()}</span>.
-            Tap the link, or type the code.
+            Enter the 6-digit code.
           </p>
 
           <label htmlFor="code" className={`mt-8 ${label}`}>CODE</label>
@@ -169,7 +195,19 @@ export default function SignInScreen() {
 
           {error && <p role="alert" className="mt-3 text-sm text-[#FF5A5F]">{error}</p>}
 
-          <p className="mt-4 text-sm text-[#9AA3A9]">Not there? Check spam.</p>
+          <p className="mt-4 text-sm text-[#9AA3A9]">
+            {resent ? "New code sent. Only the newest one works. " : ""}
+            Not there in a minute? Check spam or junk.
+          </p>
+
+          <button
+            type="button"
+            disabled={waitLeft > 0 || busy}
+            onClick={() => void sendEmail()}
+            className="mt-2 flex min-h-11 items-center font-label text-xs tracking-[0.14em] text-[#FF5A5F] disabled:text-[#7F8A92]"
+          >
+            {waitLeft > 0 ? `SEND A NEW CODE IN ${waitLeft}s` : "SEND A NEW CODE"}
+          </button>
 
           <div className="flex-1" />
           <button type="submit" className={cta} disabled={code.length < 6 || busy}>
