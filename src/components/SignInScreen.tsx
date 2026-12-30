@@ -97,11 +97,22 @@ export default function SignInScreen() {
     setBusy(true);
     setError("");
 
-    const { error: verifyError } = await supabase.auth.verifyOtp({
-      email: email.trim(),
-      token: code,
-      type: "email",
-    });
+    // A brand-new member's first code is a sign-up code, which Supabase
+    // files differently from a regular sign-in code. Try each kind; a
+    // wrong guess doesn't use the code up.
+    const token = code;
+    const address = email.trim();
+    let verifyError: { message: string } | null = null;
+
+    for (const type of ["email", "signup", "magiclink"] as const) {
+      const { error } = await supabase.auth.verifyOtp({
+        email: address,
+        token,
+        type,
+      });
+      verifyError = error;
+      if (!error) break;
+    }
 
     setBusy(false);
     // On success the app moves on by itself (it hears the sign-in).
